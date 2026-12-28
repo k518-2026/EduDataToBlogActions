@@ -34,7 +34,7 @@ class PostTest(unittest.TestCase):
     def test_mail(self):
         mail = post.build_mail(self.articles[0], "draft")
         self.assertTrue(mail.startswith("[status draft]\n[category 数学史]"))
-        self.assertNotIn("http", mail)
+        self.assertEqual(mail.count("<a href="), 1)
 
     def test_every_article_has_a_prompt(self):
         prompts = json.loads((post.HERE / "prompts.json").read_text(encoding="utf-8"))

@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ARTICLES = HERE / "articles"
 IMAGES = HERE / "images"
 LEDGER = HERE / "posted.json"
+LINKS = HERE / "links.json"
 CAPTION = "イメージ画像（AIで作成。実際の史料や人物ではありません）"
 JST = timezone(timedelta(hours=9))
 ERAS = ("古代", "中世", "近世", "近代・現代")
@@ -67,6 +68,10 @@ def check(articles: list[dict]) -> list[str]:
             problems.append(f"{name}: 参考がない")
         if len(a["body"]) < 200:
             problems.append(f"{name}: 本文が短すぎる")
+    links = load_links()
+    for a in articles:
+        if not links.get(a.get("id"), {}).get("url", "").startswith(("http://", "https://")):
+            problems.append(f"{a['file']}: 参考リンクがない")
     return problems
 
 
@@ -88,6 +93,10 @@ def pick(candidates: list[dict], rng: random.Random) -> dict:
     return rng.choice([a for a in candidates if a["era"] == era])
 
 
+def load_links() -> dict:
+    return json.loads(LINKS.read_text(encoding="utf-8"))
+
+
 def image_path(article: dict) -> Path | None:
     path = IMAGES / f"{article['id']}.jpg"
     return path if path.exists() else None
@@ -96,6 +105,11 @@ def image_path(article: dict) -> Path | None:
 def build_mail(article: dict, status: str) -> str:
     paragraphs = [f"時代：{article['era']}　地域：{article['region']}", *article["body"].split("\n\n")]
     body = "\n".join(f"<p>{html.escape(p, quote=False)}</p>" for p in paragraphs)
+    link = load_links()[article["id"]]
+    body += (
+        f'\n<p>一次情報・参考リンク：<a href="{html.escape(link["url"])}">'
+        f'{html.escape(link["label"], quote=False)}</a></p>'
+    )
     if image_path(article):
         alt = html.escape(f"{article['topic']}のイメージ画像")
         body = f'<p><img src="cid:illust" alt="{alt}" style="max-width:100%;height:auto"></p>\n<p>{CAPTION}</p>\n{body}'

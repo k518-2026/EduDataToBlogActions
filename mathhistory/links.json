@@ -1,0 +1,154 @@
+{
+  "archimedes": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Archimedes/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "brahmagupta": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "cantor": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Cantor/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "cardano": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Cardan/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "descartes": {
+    "url": "https://www.gutenberg.org/ebooks/26400",
+    "label": "デカルト『幾何学』（Project Gutenberg、フランス語）"
+  },
+  "diophantus": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "eratosthenes": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Eratosthenes/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "euclid-elements": {
+    "url": "http://aleph0.clarku.edu/~djoyce/java/elements/elements.html",
+    "label": "『原論』の英語版（クラーク大学 D. Joyce）"
+  },
+  "euler": {
+    "url": "https://scholarlycommons.pacific.edu/euler-works/53/",
+    "label": "オイラーの橋の論文 E53（Euler Archive）"
+  },
+  "fermat": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "fibonacci": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Fibonacci/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "galois": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Galois/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "gauss": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Gauss/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "idai-keisho": {
+    "url": "https://www.ndl.go.jp/math/s1/1.html",
+    "label": "国立国会図書館「江戸の数学」第1章"
+  },
+  "ino-tadataka": {
+    "url": "https://www.city.katori.lg.jp/sightseeing/museum/tadataka.html",
+    "label": "香取市（伊能忠敬記念館）「伊能忠敬とは」"
+  },
+  "ito-kiyoshi": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Ito/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "jinkoki": {
+    "url": "https://www.ndl.go.jp/math/s2/1.html",
+    "label": "国立国会図書館「江戸の数学」塵劫記"
+  },
+  "khwarizmi": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "kikuchi-dairoku": {
+    "url": "https://www.ndl.go.jp/portrait/datas/64",
+    "label": "国立国会図書館「近代日本人の肖像」菊池大麓"
+  },
+  "kuku-mokkan": {
+    "url": "https://uec.repo.nii.ac.jp/record/10369/files/350103.pdf",
+    "label": "佐藤賢一による古代日本の算術の論文（電気通信大学、PDF）"
+  },
+  "kyusho-sanjutsu": {
+    "url": "https://ctext.org/nine-chapters",
+    "label": "『九章算術』の原文（中國哲學書電子化計劃）"
+  },
+  "leibniz": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Leibniz/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "napier": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Napier/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "noether": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Noether_Emmy/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "oka-kiyoshi": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Oka/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "omar-khayyam": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Khayyam/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "pascal": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Pascal/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "plimpton-322": {
+    "url": "https://cdli.earth/artifacts/254790",
+    "label": "CDLI（楔形文字デジタルライブラリ）の Plimpton 322（英語）"
+  },
+  "ramanujan": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "rhind-papyrus": {
+    "url": "https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "sando": {
+    "url": "https://uec.repo.nii.ac.jp/record/10369/files/350103.pdf",
+    "label": "佐藤賢一による古代日本の算術の論文（電気通信大学、PDF）"
+  },
+  "sangaku": {
+    "url": "https://www.ndl.go.jp/math/s1/c5.html",
+    "label": "国立国会図書館「江戸の数学」コラム 算額"
+  },
+  "seki-takakazu": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Seki/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "shibukawa-harumi": {
+    "url": "https://www.ndl.go.jp/koyomi/chapter1/s3.html",
+    "label": "国立国会図書館「日本の暦」"
+  },
+  "takagi-teiji": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Takagi/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "takebe-katahiro": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Takebe/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "taniyama-yutaka": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Taniyama/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  },
+  "zu-chongzhi": {
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Chongzhi/",
+    "label": "MacTutor 数学史アーカイブ（英国セント・アンドルーズ大学、英語）"
+  }
+}
