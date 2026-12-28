@@ -1,0 +1,187 @@
+"""投稿前の関所。6つの層を全部通った論文だけが「投稿してよい」になる。
+
+    python -m verified_paper.gate check   <article.json>   全部の層を調べる
+    python -m verified_paper.gate build   <article.json>   データから計算する節を書き直す
+    python -m verified_paper.gate lock    <dataset_id>     検証済みデータと原本の指紋を記録する
+    python -m verified_paper.gate approve <article.json>   人が読んで承認する（中身が変わると無効になる）
+
+1 データ: 検証済みで、記録した指紋から変わっていない
+2 数字の節: データから作り直した文と1文字も違わない
+3 検算: 別の方法（標準ライブラリ）で計算した値と一致する
+4 文章の節: モデルや人が書く文に、数字・国名・言い切り・因果の言葉がない
+5 独立した確認: 書き手とは別の確認役が、文章の節の全文を「結果で支えられる」と判定した記録がある
+6 人の承認: 今の中身そのものを人が承認した
+"""
+import hashlib
+import json
+import re
+import statistics
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from verified_paper.compose import CATALOG, COMPOSERS, COMPUTED, ROOT, WRITTEN, load_catalog
+
+LOCKS = Path(__file__).with_name("locks.json")
+JST = timezone(timedelta(hours=9))
+NUMBER = re.compile(r"[0-9０-９]|[%％]|[一二三四五六七八九十百千万]+(?=割|倍|分の|点|人|か国|年|位|番)")
+FORBIDDEN = {
+    "言い切り・順位": ["最も", "もっとも", "唯一", "初めて", "一番", "すべての", "例外なく", "必ず", "明らかに", "証明"],
+    "量の言い換え": ["半数", "半分", "過半", "大多数", "ほとんど", "大半", "倍増", "急増", "激減"],
+    "因果": ["原因", "によって", "ことにより", "影響を与え", "影響している", "もたらし", "引き起こ", "効果があ", "高める", "下げる"],
+    "根拠のない調査の装い": ["調査した結果", "実験", "インタビュー", "有意"],
+}
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def file_sha(path: Path) -> str:
+    raw = path.read_bytes()
+    return hashlib.sha256(raw).hexdigest() if path.suffix != ".json" else sha(raw)
+
+
+def content_hash(article: dict) -> str:
+    body = {k: article.get(k) for k in ("dataset_id", "title", "sections", "review")}
+    return sha(json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+
+
+def sentences(article: dict) -> list:
+    out = []
+    for name in WRITTEN:
+        out += [s.strip() + "。" for s in article["sections"].get(name, "").replace("\n", "").split("。") if s.strip()]
+    return out
+
+
+def check_data(article: dict) -> list:
+    dataset = article["dataset_id"]
+    locks = json.loads(LOCKS.read_text(encoding="utf-8")) if LOCKS.exists() else {}
+    if dataset not in locks:
+        return [f"指紋が記録されていないデータです: {dataset}"]
+    errors = []
+    if load_catalog(dataset).get("verification", {}).get("status") != "verified":
+        errors.append("データが検証済み（verified）ではありません")
+    for name, expected in locks[dataset].items():
+        path = ROOT / name
+        if not path.exists() or file_sha(path) != expected:
+            errors.append(f"記録した指紋と違います: {name}")
+    return errors
+
+
+def check_computed(article: dict) -> list:
+    expected = COMPOSERS[article["dataset_id"]](load_catalog(article["dataset_id"]))["sections"]
+    errors = [f"データから作った文と違います: {n}" for n in COMPUTED if article["sections"].get(n) != expected[n]]
+    extra = set(article["sections"]) - set(COMPUTED) - set(WRITTEN)
+    if extra:
+        errors.append(f"決めていない節があります（検査を受けない文は載せられません）: {sorted(extra)}")
+    return errors
+
+
+def check_recompute(article: dict) -> list:
+    doc = load_catalog(article["dataset_id"])
+    key = COMPOSERS[article["dataset_id"]](doc)["key"]
+    rows = doc["data"]
+    gaps = [r["男子得点"] - r["女子得点"] for r in rows]
+    errors = []
+    if any(abs(g - r["男女得点差"]) > 0.15 for g, r in zip(gaps, rows)):
+        errors.append("男子得点−女子得点が、公表の男女得点差と合いません")
+    pub = [r["男女得点差"] for r in rows]
+    other = {
+        "n": len(rows), "boys": sum(g > 0 for g in pub), "girls": sum(g < 0 for g in pub),
+        "boys_clear": sum(r["男女得点差"] > 1.96 * r["男女得点差の標準誤差"] for r in rows),
+        "girls_clear": sum(r["男女得点差"] < -1.96 * r["男女得点差の標準誤差"] for r in rows),
+        "r": statistics.correlation([r["数学得点"] for r in rows], pub),
+        "r_abs": statistics.correlation([r["数学得点"] for r in rows], [abs(g) for g in pub]),
+    }
+    errors += [f"検算と合いません: {k} {key[k]} / {v}" for k, v in other.items() if abs(key[k] - v) > 1e-9]
+    return errors
+
+
+def check_written(article: dict) -> list:
+    names = COMPOSERS[article["dataset_id"]](load_catalog(article["dataset_id"]))["names"]
+    errors = []
+    title = article.get("title", "")
+    for label, text in [("title", title)] + [(n, article["sections"].get(n, "")) for n in WRITTEN]:
+        if not text.strip():
+            errors.append(f"{label}: 空です")
+        found = NUMBER.search(text.replace("PISA 2025", ""))
+        if found:
+            errors.append(f"{label}: 数字があります「{found.group()}」（数字は計算する節だけに書く）")
+        errors += [f"{label}: 国・地域の名前があります「{c}」" for c in names if c in text]
+        for kind, words in FORBIDDEN.items():
+            errors += [f"{label}: {kind}の言葉があります「{w}」" for w in words if w in text]
+    return errors
+
+
+def check_review(article: dict) -> list:
+    review = article.get("review") or {}
+    if not review.get("reviewer") or review.get("reviewer") == article.get("writer"):
+        return ["書き手とは別の確認役の記録がありません"]
+    verdicts = {v["sentence"]: v.get("supported") for v in review.get("sentences", [])}
+    return [f"確認されていないか、支えられないと判定された文: {s}" for s in sentences(article) if verdicts.get(s) is not True]
+
+
+def check_approval(article: dict) -> list:
+    approval = article.get("approval") or {}
+    if approval.get("sha256") != content_hash(article):
+        return ["今の中身に対する人の承認がありません"]
+    return []
+
+
+LAYERS = [("1 データ", check_data), ("2 数字の節", check_computed), ("3 検算", check_recompute),
+          ("4 文章の節", check_written), ("5 独立した確認", check_review), ("6 人の承認", check_approval)]
+
+
+def run(article: dict) -> dict:
+    return {name: check(article) for name, check in LAYERS}
+
+
+def passed(article: dict) -> bool:
+    return not any(run(article).values())
+
+
+def main(command: str, target: str) -> int:
+    if command == "lock":
+        doc = load_catalog(target)
+        if doc.get("verification", {}).get("status") != "verified":
+            print("検証済みでないデータは指紋を記録しません")
+            return 1
+        sources = {"oecd_pisa2025_gender_gap": sorted((ROOT / "data" / "source").glob("pisa2025_*.xlsx"))}
+        files = [CATALOG / f"{target}.json"] + sources[target]
+        locks = json.loads(LOCKS.read_text(encoding="utf-8")) if LOCKS.exists() else {}
+        locks[target] = {f.relative_to(ROOT).as_posix(): file_sha(f) for f in files}
+        LOCKS.write_text(json.dumps(locks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"記録しました: {len(files)} ファイル")
+        return 0
+    path = Path(target)
+    article = json.loads(path.read_text(encoding="utf-8"))
+    if command == "build":
+        article["sections"].update(COMPOSERS[article["dataset_id"]](load_catalog(article["dataset_id"]))["sections"])
+    elif command == "approve":
+        errors = [e for name, check in LAYERS[:-1] for e in check(article)]
+        if errors:
+            print("承認できません。先に直してください:\n" + "\n".join(errors))
+            return 1
+        article["approval"] = {"date": datetime.now(JST).strftime("%Y-%m-%d"), "sha256": content_hash(article)}
+    elif command == "check":
+        result = run(article)
+        for name, errors in result.items():
+            print(f"{'合格' if not errors else '不合格'}  {name}")
+            for e in errors:
+                print("      " + e)
+        return 0 if not any(result.values()) else 1
+    else:
+        print(__doc__)
+        return 2
+    path.write_text(json.dumps(article, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print("書き込みました")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    if len(sys.argv) != 3:
+        print(__doc__)
+        raise SystemExit(2)
+    raise SystemExit(main(sys.argv[1], sys.argv[2]))

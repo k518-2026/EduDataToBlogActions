@@ -7,7 +7,7 @@
       "angle_id": "timss_attitudes_achievement_link",
       "file": "01_timss2023_student_attitudes.generation.json",
       "title": "TIMSS 2023 算数・数学の好き・自信・価値と得点（国・地域）",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-06"
     },
     {
@@ -16,7 +16,7 @@
       "angle_id": "pisa25_level_gap_link",
       "file": "02_oecd_pisa2025_gender_gap.generation.json",
       "title": "PISA 2025 数学の男女得点差（90の国・地域）",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-06"
     },
     {
@@ -25,7 +25,7 @@
       "angle_id": "hs_info_computational_thinking",
       "file": "03_japan_high_school_informatics.generation.json",
       "title": "高校情報科の担当者の配置（49自治体）",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-06"
     },
     {
@@ -34,7 +34,7 @@
       "angle_id": "talis_collaboration_ict",
       "file": "04_oecd_talis_teacher_survey.generation.json",
       "title": "TALIS 2024 日本の中学校教員のデジタル資源・AI利用（54の国・地域）",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-06",
       "note": "2026-10-06 ユーザーが内容OKと確認（精度は徐々に上げる方針）"
     },
@@ -44,7 +44,7 @@
       "angle_id": "stem_gender_gap_underrepresentation",
       "file": "05_japan_stem_cs_enrollment.generation.json",
       "title": "大学の学科別の女性比率（58区分）",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-06",
       "note": "2026-10-06 ユーザーが内容OKと確認（精度は徐々に上げる方針）"
     },
@@ -54,7 +54,7 @@
       "angle_id": "timss_attitudes_like_confident",
       "file": "06_timss2023_student_attitudes.generation.json",
       "title": "日本の子どもは算数・数学が好きなのか：TIMSS 2023で小4・中2を国際比較する†",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-07"
     },
     {
@@ -63,7 +63,7 @@
       "angle_id": "talis_critical_thinking_instruction",
       "file": "07_oecd_talis_teacher_survey.generation.json",
       "title": "日本の中学校では，考えさせる課題がどれだけ出されているのか：TALIS 2024で54の国・地域と比べる†",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-09"
     },
     {
@@ -72,7 +72,7 @@
       "angle_id": "timss_attitudes_regression_path",
       "file": "08_timss2023_student_attitudes.generation.json",
       "title": "好き・自信・価値と得点を同時に見る：TIMSS 2023 中2（重回帰・パス解析・SEM）",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-09",
       "drafted_by": "ollama-gemma4:12b+sonnet-proof",
       "note": "重回帰・パス解析・SEM（LuaLaTeX）。第2版の査読（Minor Revision）の指摘を反映済み"
@@ -83,7 +83,7 @@
       "angle_id": "pisa25_gap_distribution",
       "file": "09_oecd_pisa2025_gender_gap.generation.json",
       "title": "数学の男女の得点差は，国によってどう違うのか：PISA 2025の90の国・地域を並べる†",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-10",
       "drafted_by": "ollama-gemma4:12b+sonnet-proof"
     },
@@ -93,7 +93,7 @@
       "angle_id": "unesco_gender_disparity_in_skills",
       "file": "10_unesco_world_ict_skills.generation.json",
       "title": "ICTスキルの男女差は，国によってどれだけ違うのか：表計算とプレゼン資料作成を，日本と他の国・地域で比べる†",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-11",
       "drafted_by": "ollama-gemma4:12b+sonnet-proof"
     },
@@ -103,7 +103,7 @@
       "angle_id": "unesco_global_digital_skills_divide",
       "file": "11_unesco_world_ict_skills.generation.json",
       "title": "日本の大人は，プログラミングや表計算をどれだけしているのか：UNESCOのデータで47の国・地域と比べる†",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-13",
       "drafted_by": "ollama-gemma4:12b+sonnet-proof"
     },
@@ -113,7 +113,7 @@
       "angle_id": "hs_info_curriculum_implementation",
       "file": "12_japan_high_school_informatics.generation.json",
       "title": "【高校情報科の担当教員】臨時免許状・免許外教科担任の自治体別人数（令和4年5月1日現在）†",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-13",
       "drafted_by": "ollama-gemma4:12b+sonnet-proof"
     },
@@ -123,7 +123,7 @@
       "angle_id": "timss_gender_gap",
       "file": "13_japan_timss_math_science.generation.json",
       "title": "【TIMSS】日本の小学校4年算数・中学校2年数学の平均得点と男女差の推移（1995〜2023年）†",
-      "status": "ready",
+      "status": "hold",
       "prepared_on": "2026-10-14",
       "drafted_by": "ollama-gemma4:12b+sonnet-proof"
     }
