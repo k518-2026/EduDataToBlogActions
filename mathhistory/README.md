@@ -8,7 +8,7 @@ kouynu のサイトへ、世界と日本の数学史を1日1本投稿する。�
 - `posted.json` … 投稿した記事の台帳。id・題材・題名のどれかが一致するものは二度と選ばない。
 - `post.py` … 残りから時代を等しい確率で選び、その時代の1本を送る。同じ日には2本送らない。
 - `.github/workflows/math_history.yml` … 毎朝 07:17（日本時間）に実行。
-- 投稿状態はリポジトリの変数 `MATH_POST_STATUS`（未設定は `draft`）。公開にするには `publish`。
+- 投稿状態はリポジトリの変数 `MATH_POST_STATUS`（未設定は `draft`）。公開にするには `publish`。2026-12-28 から `publish`（下書きに戻すには `gh variable set MATH_POST_STATUS --body draft`）。
 - 残りが7本以下で警告、0本で実行が失敗する。
 
 ## イメージ画像
