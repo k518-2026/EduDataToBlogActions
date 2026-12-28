@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box,fill=white] (a) {$\begin{aligned}3x+2y+z&=39\\2x+3y+z&=34\\x+2y+3z&=26\end{aligned}$};
+\node[box,fill=white,right=1.5cm of a] (b) {$\begin{aligned}3x+2y+z&=39\\5y+z&=24\\36z&=99\end{aligned}$};
+\draw[->,very thick] (a) -- node[above] {消去} (b);
+\node[box,below=0.8cm of b,fill=blue!8] (c) {$z=\dfrac{11}{4},\ y=\dfrac{17}{4},\ x=\dfrac{37}{4}$};
+\draw[->,very thick] (b) -- node[right] {下から順に} (c);
+\end{tikzpicture}
+\end{document}

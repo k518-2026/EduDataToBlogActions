@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[->,thick] (0,0) -- (9,0) node[right] {年月};
+\draw[->,thick] (0,0) -- (0,4) node[above] {ずれ};
+\draw[very thick,red] (0,0) -- (8,3.4);
+\node[below] at (0,0) {862年}; \node[below] at (8,0) {1685年};
+\node[anchor=west] at (1,3) {宣明暦を800年以上使用};
+\end{tikzpicture}
+\end{document}

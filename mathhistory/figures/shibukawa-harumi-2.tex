@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick,fill=blue!8] (0,0) circle (2.8);
+\fill (0,0) circle (2pt) node[below] {北極の上から見た地球};
+\draw[thick] (0,0) -- (30:2.8); \draw[thick] (0,0) -- (80:2.8);
+\draw[->,thick] (30:1.2) arc (30:80:1.2); \node at (55:1.7) {経度の差};
+\node[right] at (30:2.9) {中国};
+\node[above] at (80:2.9) {日本};
+\node[anchor=west,align=left] at (4.2,0) {経度 $15^\circ$ の違いで\\時刻は1時間ずれる};
+\end{tikzpicture}
+\end{document}

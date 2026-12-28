@@ -1,0 +1,12 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box,minimum width=4.5cm] (a) at (0,0) {そろばんの四則で解ける};
+\node[box,minimum width=4.5cm,fill=blue!10] (b) at (3,1.6) {高次方程式（天元術）};
+\node[box,minimum width=4.5cm,fill=green!12] (c) at (6,3.2) {未知数が多数（傍書法）};
+\draw[->,very thick] (a) |- (b); \draw[->,very thick] (b) |- (c);
+\end{tikzpicture}
+\end{document}

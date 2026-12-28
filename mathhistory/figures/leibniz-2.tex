@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \v/\b [count=\i from 0] in {8/1,4/1,2/0,1/1}{
+  \node[box,minimum width=1.4cm] at (\i*1.7,0) {\v の位};
+  \node[box,minimum width=1.4cm,fill=blue!10] at (\i*1.7,-1.2) {\b};
+}
+\node at (2.55,-2.4) {二進法の $1101 = 8+4+0+1 = 13$};
+\end{tikzpicture}
+\end{document}

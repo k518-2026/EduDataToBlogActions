@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick] (30:4) arc (30:150:4);
+\draw[very thick,red] (30:4) arc (30:150:4);
+\draw[thick,blue!70!black] (30:4) -- (150:4);
+\draw[thick,green!50!black] (90:4) -- (0,2);
+\node[red,above] at (90:4) {弧};
+\node[blue!70!black,below] at (-1.6,2) {弦};
+\node[green!50!black,right] at (0,3) {矢};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\coordinate (A) at (2,3.6); \coordinate (B) at (0,0); \coordinate (C) at (4,0); \coordinate (M) at (2,0);
+\draw[very thick] (A) -- (B) -- (C) -- cycle;
+\draw[thick,dashed,red] (A) -- (M);
+\node[above] at (A) {A}; \node[left] at (B) {B}; \node[right] at (C) {C}; \node[below] at (M) {M};
+\node[anchor=west,align=left] at (5.5,1.8) {AB = AC、MはBCの中点\\$\triangle$ABM と $\triangle$ACM は\\3辺がそれぞれ等しいので合同\\よって $\angle$B = $\angle$C};
+\end{tikzpicture}
+\end{document}

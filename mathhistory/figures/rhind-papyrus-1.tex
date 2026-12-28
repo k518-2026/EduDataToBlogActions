@@ -1,0 +1,19 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick,fill=orange!50] (0,0) rectangle (4,0.8);
+\foreach \i in {0,...,4}{\draw (\i*2,0) rectangle +(2,0.8);}
+\draw[thick] (4,0) rectangle (10,0.8);
+\node[left] at (-0.2,0.4) {$\dfrac25$};
+\draw[thick,fill=orange!50] (0,-1.4) rectangle (3.333,-0.6);
+\draw[thick,fill=blue!30] (3.333,-1.4) rectangle (4,-0.6);
+\draw[thick] (4,-1.4) rectangle (10,-0.6);
+\node[left] at (-0.2,-1) {$\dfrac13+\dfrac1{15}$};
+\node at (1.67,-1) {$\dfrac13$};
+\node[below] at (3.67,-1.45) {$\dfrac1{15}$};
+\draw[dashed] (4,-2) -- (4,1.2);
+\end{tikzpicture}
+\end{document}

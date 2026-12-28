@@ -1,0 +1,18 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\coordinate (A) at (0,0); \coordinate (B) at (5,0); \coordinate (C) at (1.8,2.4);
+\draw[thick,fill=orange!25] (A) -- (B) -- (5,-5) -- (0,-5) -- cycle;
+\draw[thick,fill=blue!20] (A) -- (C) -- ($(C)+(-2.4,1.8)$) -- (-2.4,1.8) -- cycle;
+\draw[thick,fill=green!20] (C) -- (B) -- ($(B)+(2.4,3.2)$) -- ($(C)+(2.4,3.2)$) -- cycle;
+\draw[thick] (A) -- (B) -- (C) -- cycle;
+\draw[dashed] (C) -- (1.8,-5);
+\node at (2.5,-2.5) {$c^2$};
+\node at (-0.3,2.1) {$a^2$};
+\node at (4.6,2.8) {$b^2$};
+\node at (9,-1) {$a^2+b^2=c^2$};
+\end{tikzpicture}
+\end{document}

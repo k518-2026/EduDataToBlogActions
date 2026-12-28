@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick,fill=orange!20] (0,0) rectangle (4,4); \node at (2,2) {$4^2=16$};
+\node at (4.7,2) {$=$};
+\draw[thick,fill=blue!20] (5.4,0) rectangle +(3.2,3.2); \node at (7,1.6) {$\left(\frac{16}{5}\right)^2=\frac{256}{25}$};
+\node at (9.3,2) {$+$};
+\draw[thick,fill=green!20] (10,0) rectangle +(2.4,2.4); \node at (11.2,1.2) {$\left(\frac{12}{5}\right)^2=\frac{144}{25}$};
+\node at (6.2,-0.7) {$\dfrac{256}{25}+\dfrac{144}{25}=\dfrac{400}{25}=16$};
+\end{tikzpicture}
+\end{document}

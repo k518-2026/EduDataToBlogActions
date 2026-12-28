@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \a/\b [count=\i from 0] in {時間をずらしても同じ/エネルギー保存,場所をずらしても同じ/運動量保存,向きを回しても同じ/角運動量保存}{
+  \node[box,minimum width=5cm] (a\i) at (0,-\i*1.4) {\a};
+  \node[box,minimum width=4cm,fill=blue!10] (b\i) at (7,-\i*1.4) {\b};
+  \draw[->,very thick] (a\i) -- (b\i);
+}
+\end{tikzpicture}
+\end{document}

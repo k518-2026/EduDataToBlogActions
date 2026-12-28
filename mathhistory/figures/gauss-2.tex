@@ -1,0 +1,11 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[gray] (0,0) circle (3);
+\draw[very thick,fill=orange!20] (90:3) \foreach \k in {1,...,17}{ -- ({90+\k*360/17}:3)} -- cycle;
+\foreach \k in {1,...,17}{\fill ({90+\k*360/17}:3) circle (2pt);}
+\end{tikzpicture}
+\end{document}

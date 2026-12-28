@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick] (-4.5,0) -- (5,0);
+\draw[thick,fill=orange!20] (-2,2) circle (2); \node at (-2,2) {$a$};
+\draw[thick,fill=blue!15] (2,2) circle (2); \node at (2,2) {$b$};
+\draw[thick,fill=green!30] (0,0.5) circle (0.5); \node at (0,0.5) {\small $c$};
+\node[anchor=west,align=left] at (5.5,2) {$a=b=4$ なら $c=1$\\[6pt]$\dfrac1{\sqrt1}=\dfrac1{\sqrt4}+\dfrac1{\sqrt4}$};
+\end{tikzpicture}
+\end{document}

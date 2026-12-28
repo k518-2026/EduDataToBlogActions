@@ -1,0 +1,12 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick,fill=orange!25,fill opacity=0.6] (0,0) circle (1.5);
+\draw[thick,fill=blue!20,fill opacity=0.6] (2,0.3) circle (1.5);
+\draw[thick,fill=green!25,fill opacity=0.6] (1,-1.6) circle (1.5);
+\node[anchor=west,align=left] at (4.5,-0.5) {重なりで話が合うように\\部分をつなぎ、\\全体の答えを作る};
+\end{tikzpicture}
+\end{document}

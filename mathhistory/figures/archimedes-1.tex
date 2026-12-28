@@ -1,0 +1,17 @@
+% 円を内側と外側の正多角形ではさむ
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{luatexja}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \n/\x in {6/0,12/5.4,24/10.8}{
+  \begin{scope}[xshift=\x cm]
+    \pgfmathsetmacro{\R}{2/cos(180/\n)}
+    \draw[thick,orange!80!black] (0:\R) \foreach \k in {1,...,\n}{ -- ({\k*360/\n}:\R)} -- cycle;
+    \draw[thick] (0,0) circle (2);
+    \draw[thick,blue!70!black,fill=blue!8] (0:2) \foreach \k in {1,...,\n}{ -- ({\k*360/\n}:2)} -- cycle;
+    \node at (0,-2.75) {正\n 角形};
+  \end{scope}}
+\node[blue!70!black] at (2.2,-3.45) {青：内側の多角形（円周より短い）};
+\node[orange!80!black] at (8.6,-3.45) {橙：外側の多角形（円周より長い）};
+\end{tikzpicture}
+\end{document}

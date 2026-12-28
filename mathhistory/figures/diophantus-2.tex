@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\def\u{0.15}
+\foreach \a/\b/\c/\l in {0/14/orange!50/{14年},14/21/blue!30/{7年},21/33/green!30/{12年},33/38/yellow!50/{5年},38/80/red!25/{42年},80/84/gray!40/{4年}}{
+  \draw[thick,fill=\c] (\a*\u,0) rectangle (\b*\u,0.9);
+  \node at ({(\a+\b)*\u/2},0.45) {\footnotesize\l};
+}
+\node[below] at (0,0) {誕生}; \node[below] at (38*\u,0) {子の誕生}; \node[below] at (80*\u,0) {子の死}; \node[below] at (84*\u,-0.45) {84歳};
+\node at (42*\u,-1.4) {$\dfrac x6+\dfrac x{12}+\dfrac x7+5+\dfrac x2+4=x$};
+\end{tikzpicture}
+\end{document}

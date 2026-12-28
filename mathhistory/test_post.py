@@ -1,6 +1,7 @@
 """python mathhistory/test_post.py で実行する。送信はしない。"""
 import json
 import random
+import re
 import unittest
 
 import post
@@ -40,11 +41,19 @@ class PostTest(unittest.TestCase):
         prompts = json.loads((post.HERE / "prompts.json").read_text(encoding="utf-8"))
         self.assertEqual(set(prompts), {a["id"] for a in self.articles})
 
-    def test_image_is_attached(self):
-        picture = post.HERE / "test_post.py"  # 中身は問わない
-        message = post.build_message("t", "<p>x</p>", picture)
-        self.assertEqual(message.get_payload()[1]["Content-ID"], "<illust>")
-        self.assertEqual(post.build_message("t", "<p>x</p>", None).get_content_type(), "text/html")
+    def test_images_are_attached(self):
+        for article in self.articles:
+            images = post.attachments(article)
+            mail = post.build_mail(article, "draft")
+            self.assertEqual({c for c, _ in images}, set(re.findall(r'src="cid:([^"]+)"', mail)))
+        article = next(a for a in self.articles if len(post.attachments(a)) > 1)
+        message = post.build_message("t", "<p>x</p>", post.attachments(article))
+        self.assertEqual(len(message.get_payload()), len(post.attachments(article)) + 1)
+        self.assertEqual(post.build_message("t", "<p>x</p>", []).get_content_type(), "text/html")
+
+    def test_every_figure_is_used(self):
+        used = {c for a in self.articles for c, _ in post.attachments(a)}
+        self.assertEqual({p.stem for p in post.FIGURES.glob("*.png")} - used, set())
 
 
 if __name__ == "__main__":

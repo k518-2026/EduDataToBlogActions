@@ -1,0 +1,16 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick,fill=orange!20] (0,0) -- (6,0) -- (0,5.95) -- cycle;
+\draw (0.35,0) -- (0.35,0.35) -- (0,0.35);
+\node[below] at (3,0) {120};
+\node[left] at (0,3) {119};
+\node[above right] at (3,3) {169};
+\node[anchor=west] at (7,3.2) {$119^2=14161$};
+\node[anchor=west] at (7,2.4) {$120^2=14400$};
+\node[anchor=west] at (7,1.6) {$169^2=28561=14161+14400$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \n/\m [count=\i from 0] in {1/2,2/4,3/6,4/8,5/10,6/12}{
+  \node[box,minimum width=1cm] (a\i) at (\i*1.4,0) {\n};
+  \node[box,minimum width=1cm,fill=blue!10] (b\i) at (\i*1.4,-1.5) {\m};
+  \draw[<->,thick] (a\i) -- (b\i);
+}
+\node at (8.6,0) {$\cdots$}; \node at (8.6,-1.5) {$\cdots$};
+\end{tikzpicture}
+\end{document}

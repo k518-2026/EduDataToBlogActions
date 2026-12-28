@@ -1,0 +1,17 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\begin{scope}[x=1.4cm,y=1cm]
+\foreach \i in {0,...,9}{ \pgfmathsetmacro{\x}{0.5+\i*0.4} \pgfmathsetmacro{\h}{1+0.12*\x*\x}
+  \draw[fill=orange!30] (\x,0) rectangle (\x+0.4,\h); }
+\draw[->,thick] (0,0) -- (5.2,0) node[right] {$x$};
+\draw[->,thick] (0,0) -- (0,4) node[above] {$y$};
+\draw[very thick,blue!70!black] plot[domain=0.3:4.7,samples=60] (\x,{1+0.12*\x*\x});
+\node[below] at (2.7,0) {$dx$};
+\node[right] at (5.4,2.5) {面積 $=\displaystyle\int y\,dx$};
+\end{scope}
+\end{tikzpicture}
+\end{document}

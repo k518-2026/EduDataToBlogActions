@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[->,thick] (0,0) -- (13,0);
+\foreach \x/\l in {1/3.140,4/3.141,7/3.142,10/3.143}{\draw (\x,0.15) -- (\x,-0.15) node[below] {\l};}
+\fill[red] (5.78,0) circle (3pt);
+\node[red,above=12pt] at (5.78,0) {円周率 3.14159265…};
+\draw[->,red] (5.78,0.45) -- (5.78,0.12);
+\fill[blue!70!black] (9.57,0) circle (3pt) node[above] {$\frac{22}{7}$};
+\node[below] at (6,-1) {$\frac{355}{113}$ との差は約 0.00000027（赤い点と重なる）};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,12 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {$\begin{cases}ax+b=0\\cx+d=0\end{cases}$};
+\node[box,right=2cm of a,fill=blue!10] (b) {$ad-bc=0$};
+\draw[->,very thick] (a) -- node[above] {$x$ を消去} (b);
+\node[below=1.2cm of $(a)!0.5!(b)$] {（今の記号で書いたもの）};
+\end{tikzpicture}
+\end{document}

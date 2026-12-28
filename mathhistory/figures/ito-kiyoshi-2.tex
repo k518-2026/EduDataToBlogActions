@@ -1,0 +1,12 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {ふつうの微分\\$d(x^2)=2x\,dx$};
+\node[box,right=2cm of a,fill=blue!10] (b) {伊藤の公式\\$d(B^2)=2B\,dB+dt$};
+\draw[->,very thick] (a) -- node[above] {偶然の動き} (b);
+\node[below=1.2cm of $(a)!0.5!(b)$] {$B$ はブラウン運動、$dt$ は時間の小さな変化};
+\end{tikzpicture}
+\end{document}

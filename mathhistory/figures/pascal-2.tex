@@ -1,0 +1,18 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (s) {Aが2勝、Bが1勝};
+\node[box,below left=1.1cm and 0.3cm of s,fill=green!12] (a) {Aが勝つ\\Aの優勝};
+\node[box,below right=1.1cm and 0.3cm of s] (b) {Bが勝つ\\2勝2敗};
+\node[box,below left=1.1cm and -0.4cm of b,fill=green!12] (c) {Aの優勝};
+\node[box,below right=1.1cm and -0.4cm of b,fill=blue!10] (d) {Bの優勝};
+\draw[->,thick] (s) -- node[left] {$\frac12$} (a);
+\draw[->,thick] (s) -- node[right] {$\frac12$} (b);
+\draw[->,thick] (b) -- node[left] {$\frac12$} (c);
+\draw[->,thick] (b) -- node[right] {$\frac12$} (d);
+\node at ($(s)+(0,-6)$) {Aが優勝する確率 $\dfrac12+\dfrac12\times\dfrac12=\dfrac34$};
+\end{tikzpicture}
+\end{document}

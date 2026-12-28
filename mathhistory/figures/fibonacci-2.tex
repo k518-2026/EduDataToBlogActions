@@ -1,0 +1,16 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\begin{scope}[scale=0.6]
+\draw[thick,fill=orange!20] (0,0) rectangle (1,1) node[midway] {1};
+\draw[thick,fill=blue!15] (1,0) rectangle (2,1) node[midway] {1};
+\draw[thick,fill=green!15] (0,1) rectangle (2,3) node[midway] {2};
+\draw[thick,fill=yellow!30] (-3,0) rectangle (0,3) node[midway] {3};
+\draw[thick,fill=red!12] (-3,-5) rectangle (2,0) node[midway] {5};
+\draw[thick,fill=gray!15] (2,-5) rectangle (10,3) node[midway] {8};
+\end{scope}
+\end{tikzpicture}
+\end{document}

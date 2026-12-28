@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick,fill=blue!8] (0,0) circle (3);
+\fill (0,0) circle (2pt);
+\draw[thick] (0,0) -- (40:3) (0,0) -- (70:3);
+\draw[very thick,red] (40:3) arc (40:70:3);
+\draw (40:1) arc (40:70:1); \node at (55:1.5) {緯度の差};
+\node[red,above right] at (55:3) {距離};
+\node[anchor=west,align=left] at (4.2,0) {緯度1度 $\approx 28.2$ 里\\[6pt]$28.2\times 360 = 10152$ 里};
+\end{tikzpicture}
+\end{document}

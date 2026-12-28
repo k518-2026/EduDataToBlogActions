@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\coordinate (a) at (0,0); \coordinate (b) at (2.5,0.8); \coordinate (c) at (4.5,0.2); \coordinate (d) at (7,1.2); \coordinate (m) at (3.5,4);
+\draw[very thick] (a) -- (b) -- (c) -- (d);
+\foreach \p in {a,b,c,d}{\fill (\p) circle (3pt); \draw[dashed,red] (\p) -- (m);}
+\fill[green!50!black] (m) circle (4pt) node[above] {遠くの山};
+\node[below] at (3.5,-0.3) {海岸線を区切って、距離と方角を測る};
+\end{tikzpicture}
+\end{document}

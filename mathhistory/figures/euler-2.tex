@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\coordinate (a) at (0,0); \coordinate (b) at (3,0); \coordinate (c) at (3,3); \coordinate (d) at (0,3);
+\coordinate (e) at (1.2,1); \coordinate (f) at (4.2,1); \coordinate (g) at (4.2,4); \coordinate (h) at (1.2,4);
+\draw[thick] (a)--(b)--(c)--(d)--cycle (b)--(f)--(g)--(c) (d)--(h)--(g);
+\draw[thick,dashed] (a)--(e)--(f) (e)--(h);
+\foreach \p in {a,b,c,d,e,f,g,h}{\fill[red] (\p) circle (2.5pt);}
+\node[anchor=west,align=left] at (5.5,2) {頂点 8、辺 12、面 6\\[6pt]$8-12+6=2$};
+\end{tikzpicture}
+\end{document}

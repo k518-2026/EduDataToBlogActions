@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[->] (-2,0) -- (3.5,0) node[right] {$x$};
+\draw[->] (0,-3.5) -- (0,3.5) node[above] {$y$};
+\draw[very thick,blue!70!black] plot[domain=-1:0,samples=100] (\x,{sqrt(abs(\x*\x*\x-\x))});
+\draw[very thick,blue!70!black] plot[domain=1:2.1,samples=100] (\x,{sqrt(abs(\x*\x*\x-\x))});
+\draw[very thick,blue!70!black] plot[domain=-1:0,samples=100] (\x,{-sqrt(abs(\x*\x*\x-\x))});
+\draw[very thick,blue!70!black] plot[domain=1:2.1,samples=100] (\x,{-sqrt(abs(\x*\x*\x-\x))});
+\node[anchor=west] at (3.8,1) {$y^2=x^3-x$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,12 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {方程式};
+\node[box,right=1.5cm of a,fill=blue!10] (b) {解の入れ替えの群};
+\node[box,right=1.5cm of b,fill=green!12] (c) {群の性質を調べる\\根号で解けるか分かる};
+\draw[->,very thick] (a) -- (b); \draw[->,very thick] (b) -- (c);
+\end{tikzpicture}
+\end{document}

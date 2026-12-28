@@ -1,0 +1,17 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \i in {1,...,9}{
+  \foreach \j in {1,...,9}{
+    \pgfmathtruncatemacro{\p}{\i*\j}
+    \ifnum\i<\j \def\c{gray!12}\else \ifnum\i=\j \def\c{orange!50}\else \def\c{blue!12}\fi\fi
+    \draw[fill=\c] (\j*0.75,-\i*0.6) rectangle +(0.75,0.6);
+    \node at (\j*0.75+0.375,-\i*0.6+0.3) {\small\p};
+  }
+}
+\node[anchor=west,align=left] at (8,-3) {橙（9個）と青（36個）で\\$9+36=45$ 通り};
+\end{tikzpicture}
+\end{document}

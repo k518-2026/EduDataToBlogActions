@@ -1,0 +1,18 @@
+% 放物線を三角形で取り尽くす
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,luatexja}
+\begin{document}
+\begin{tikzpicture}[x=2.6cm,y=1.4cm,line join=round]
+% y = 4 - x^2
+\fill[orange!35] (-2,0) -- (0,4) -- (2,0) -- cycle;
+\fill[blue!30] (-2,0) -- (-1,3) -- (0,4) -- cycle;
+\fill[blue!30] (0,4) -- (1,3) -- (2,0) -- cycle;
+\foreach \a/\b/\c in {-2/-1.5/-1,-1/-0.5/0,0/0.5/1,1/1.5/2}{
+  \fill[green!50!black!45] (\a,{4-\a*\a}) -- (\b,{4-\b*\b}) -- (\c,{4-\c*\c}) -- cycle;}
+\draw[thick] plot[domain=-2:2,samples=100] (\x,{4-\x*\x});
+\draw[thick] (-2,0) -- (2,0);
+\node at (0,1.4) {面積 $1$};
+\node[anchor=west,align=left] at (2.2,3) {橙：最初の三角形 $1$\\青：2個で $\dfrac14$\\緑：4個で $\dfrac1{16}$};
+\node[anchor=west] at (2.2,1.2) {$1+\dfrac14+\dfrac1{16}+\cdots=\dfrac43$};
+\end{tikzpicture}
+\end{document}

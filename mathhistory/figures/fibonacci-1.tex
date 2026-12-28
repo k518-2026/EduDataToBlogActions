@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \n/\m [count=\i from 0] in {1/1,1/2,2/3,3/4,5/5,8/6}{
+  \fill[orange!60] (\i*1.8-0.5,0) rectangle (\i*1.8+0.5,\n*0.45);
+  \node[above] at (\i*1.8,\n*0.45) {\n 組};
+  \node[below] at (\i*1.8,0) {\m か月目};
+}
+\draw (-0.8,0) -- (9.8,0);
+\node at (4.5,-1.1) {$1+1=2,\quad 1+2=3,\quad 2+3=5,\quad 3+5=8$};
+\end{tikzpicture}
+\end{document}

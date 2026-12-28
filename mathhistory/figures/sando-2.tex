@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \d/\r/\l [count=\i from 0] in {3/2/{2,5,8,11,14,17,20,\textbf{23}},5/3/{3,8,13,18,\textbf{23}},7/2/{2,9,16,\textbf{23}}}{
+  \node[box,minimum width=4cm] at (0,-\i*1.2) {\d で割ると \r 余る数};
+  \node[anchor=west] at (2.6,-\i*1.2) {\l, …};
+}
+\node at (2,-3.6) {三つに共通する最小の数は 23};
+\end{tikzpicture}
+\end{document}

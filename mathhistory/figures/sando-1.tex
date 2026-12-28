@@ -1,0 +1,12 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {基本の書（九章・六章・綴術）の一つから\\3問};
+\node[box,right=1cm of a,fill=blue!10] (b) {ほかの6書から\\各1問で6問};
+\node[box,below=1cm of $(a)!0.5!(b)$,fill=green!12] (c) {計9問のうち6問正解で合格\\ただし基本の3問を誤ると不合格};
+\draw[->,very thick] (a) -- (c); \draw[->,very thick] (b) -- (c);
+\end{tikzpicture}
+\end{document}

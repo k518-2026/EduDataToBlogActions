@@ -1,0 +1,12 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick] (0,0) circle (3);
+\draw[thick,fill=orange!20] (200:3) -- (330:3) -- (40:3) -- (120:3) -- cycle;
+\node at (265:2) {$a$}; \node at (5:2.3) {$b$}; \node at (80:2.6) {$c$}; \node at (160:2.6) {$d$};
+\node[anchor=west,align=left] at (4,0) {$s=\dfrac{a+b+c+d}{2}$ とすると\\[8pt]面積 $=\sqrt{(s-a)(s-b)(s-c)(s-d)}$\\[8pt]$d=0$ にすると三角形の公式になる};
+\end{tikzpicture}
+\end{document}

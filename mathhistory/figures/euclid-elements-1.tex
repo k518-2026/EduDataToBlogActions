@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box,minimum width=9cm] (a) {定義（点、線、円など）　公準（5つ）　公理};
+\node[box,minimum width=6.5cm,above=0.7cm of a,fill=blue!8] (b) {やさしい定理（正三角形の作図など）};
+\node[box,minimum width=4.5cm,above=0.7cm of b,fill=blue!8] (c) {その先の定理};
+\node[box,minimum width=3cm,above=0.7cm of c,fill=green!12] (d) {三平方の定理};
+\draw[->,thick] (a) -- (b); \draw[->,thick] (b) -- (c); \draw[->,thick] (c) -- (d);
+\end{tikzpicture}
+\end{document}

@@ -12,6 +12,7 @@ import html
 import json
 import os
 import random
+import re
 import smtplib
 import sys
 from datetime import datetime, timedelta, timezone
@@ -23,6 +24,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ARTICLES = HERE / "articles"
 IMAGES = HERE / "images"
+FIGURES = HERE / "figures"
+FIGURE = re.compile(r"^\[図: ([a-z0-9-]+) \| (.+)\]$")
+SECTIONS = ("## 概要", "## 数学の内容", "## 歴史に与えた影響", "## 次にどんな数学の基礎になったか")
 LEDGER = HERE / "posted.json"
 LINKS = HERE / "links.json"
 CAPTION = "イメージ画像（AIで作成。実際の史料や人物ではありません）"
@@ -66,8 +70,17 @@ def check(articles: list[dict]) -> list[str]:
             problems.append(f"{name}: 本文にリンクがある")
         if "参考：" not in a["body"]:
             problems.append(f"{name}: 参考がない")
-        if len(a["body"]) < 200:
+        if len(a["body"]) < 600:
             problems.append(f"{name}: 本文が短すぎる")
+        lines = a["body"].splitlines()
+        missing = [s for s in SECTIONS if s not in lines]
+        if missing:
+            problems.append(f"{name}: 見出しがない {missing}")
+        for block in blocks(a["body"]):
+            if block.startswith("[図"):
+                m = FIGURE.match(block)
+                if not m or not (FIGURES / f"{m[1]}.png").exists():
+                    problems.append(f"{name}: 図がない {block}")
     links = load_links()
     for a in articles:
         if not links.get(a.get("id"), {}).get("url", "").startswith(("http://", "https://")):
@@ -102,46 +115,80 @@ def image_path(article: dict) -> Path | None:
     return path if path.exists() else None
 
 
+def blocks(body: str) -> list[str]:
+    """空行で区切る。見出し行は前後に空行がなくても1つの塊にする。"""
+    body = re.sub(r"(?m)^(##+ .*)$", r"\n\1\n", body)
+    return [b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]
+
+
+def attachments(article: dict) -> list[tuple[str, Path]]:
+    """本文から cid で参照する画像の一覧。"""
+    found = []
+    if image_path(article):
+        found.append(("illust", image_path(article)))
+    for block in blocks(article["body"]):
+        m = FIGURE.match(block)
+        if m:
+            found.append((m[1], FIGURES / f"{m[1]}.png"))
+    return found
+
+
+def img(cid: str, alt: str) -> str:
+    return f'<p><img src="cid:{cid}" alt="{html.escape(alt)}" style="max-width:100%;height:auto"></p>'
+
+
 def build_mail(article: dict, status: str) -> str:
-    paragraphs = [f"時代：{article['era']}　地域：{article['region']}", *article["body"].split("\n\n")]
-    body = "\n".join(f"<p>{html.escape(p, quote=False)}</p>" for p in paragraphs)
+    parts = []
+    if image_path(article):
+        parts += [img("illust", f"{article['topic']}のイメージ画像"), f"<p>{CAPTION}</p>"]
+    parts.append(f"<p>時代：{article['era']}　地域：{article['region']}</p>")
+    for block in blocks(article["body"]):
+        figure = FIGURE.match(block)
+        if figure:
+            parts += [img(figure[1], figure[2]), f"<p>図：{html.escape(figure[2], quote=False)}</p>"]
+        elif block.startswith("### "):
+            parts.append(f"<h3>{html.escape(block[4:], quote=False)}</h3>")
+        elif block.startswith("## "):
+            parts.append(f"<h2>{html.escape(block[3:], quote=False)}</h2>")
+        else:
+            parts.append(f"<p>{html.escape(block, quote=False).replace(chr(10), '<br>')}</p>")
     link = load_links()[article["id"]]
-    body += (
-        f'\n<p>一次情報・参考リンク：<a href="{html.escape(link["url"])}">'
+    parts.append(
+        f'<p>一次情報・参考リンク：<a href="{html.escape(link["url"])}">'
         f'{html.escape(link["label"], quote=False)}</a></p>'
     )
-    if image_path(article):
-        alt = html.escape(f"{article['topic']}のイメージ画像")
-        body = f'<p><img src="cid:illust" alt="{alt}" style="max-width:100%;height:auto"></p>\n<p>{CAPTION}</p>\n{body}'
     shortcodes = (
         f"[status {status}]\n[category 数学史]\n"
         f"[tags {article['region']}の数学史, {article['era']}, {article['topic']}]\n"
     )
+    body = "\n".join(parts)
     return f"{shortcodes}\n{body}\n[end]\n"
 
 
-def build_message(subject: str, body: str, image: Path | None):
+def build_message(subject: str, body: str, images: list[tuple[str, Path]]):
     text = MIMEText(body, "html", "utf-8")
-    if image is None:
+    if not images:
         message = text
     else:
         message = MIMEMultipart("related")
         message.attach(text)
-        picture = MIMEImage(image.read_bytes(), _subtype="jpeg")
-        picture.add_header("Content-ID", "<illust>")
-        picture.add_header("Content-Disposition", "inline", filename=image.name)
-        message.attach(picture)
+        for cid, path in images:
+            subtype = "jpeg" if path.suffix == ".jpg" else "png"
+            picture = MIMEImage(path.read_bytes(), _subtype=subtype)
+            picture.add_header("Content-ID", f"<{cid}>")
+            picture.add_header("Content-Disposition", "inline", filename=path.name)
+            message.attach(picture)
     message["Subject"] = subject
     return message
 
 
-def send(subject: str, body: str, image: Path | None) -> None:
+def send(subject: str, body: str, images: list[tuple[str, Path]]) -> None:
     user = os.environ["SMTP_USER"].strip()
     password = os.environ["SMTP_PASS"].replace(" ", "").strip()
     target = os.environ["WP_POST_EMAIL"].strip()
     if not (user and password and target):
         raise SystemExit("SMTP_USER / SMTP_PASS / WP_POST_EMAIL のどれかが空です")
-    message = build_message(subject, body, image)
+    message = build_message(subject, body, images)
     message["From"] = user
     message["To"] = target
     host = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
@@ -186,7 +233,7 @@ def main() -> int:
         print(mail)
         return 0
 
-    send(article["title"], mail, image_path(article))
+    send(article["title"], mail, attachments(article))
     ledger.append({"date": today, "status": status, **{k: article[k] for k in KEYS}})
     LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("送信して台帳に記録しました")

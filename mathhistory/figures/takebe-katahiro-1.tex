@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {正多角形の値\\$s_1,\ s_2,\ s_3,\ \dots$\\誤差は約 $\dfrac14$ ずつ減る};
+\node[box,right=1.6cm of a,fill=blue!10] (b) {誤差の分を打ち消す\\$s_2+\dfrac{s_2-s_1}{3}$};
+\node[box,right=1.6cm of b,fill=green!12] (c) {はるかに正確な値};
+\draw[->,very thick] (a) -- (b); \draw[->,very thick] (b) -- (c);
+\node[below=0.5cm of b] {（今の記号で表した考え方）};
+\end{tikzpicture}
+\end{document}

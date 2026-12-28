@@ -1,0 +1,20 @@
+% 球と、それがぴったり入る円柱
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,luatexja}
+\begin{document}
+\begin{tikzpicture}
+\fill[blue!10] (0,0) circle (2);
+\draw[thick,blue!70!black] (0,0) circle (2);
+\draw[blue!70!black] (-2,0) arc (180:360:2 and 0.5);
+\draw[blue!70!black,dashed] (2,0) arc (0:180:2 and 0.5);
+\draw[thick] (-2,2) -- (-2,-2) (2,2) -- (2,-2);
+\draw[thick] (0,2) ellipse (2 and 0.5);
+\draw[thick] (-2,-2) arc (180:360:2 and 0.5);
+\draw[thick,dashed] (2,-2) arc (0:180:2 and 0.5);
+\draw[->] (0,0) -- (2,0) node[midway,above] {$r$};
+\draw[<->] (2.5,-2) -- (2.5,2) node[midway,right] {高さ $2r$};
+\node[anchor=west,align=left] at (4.6,0.9) {体積\\球 $\dfrac{4}{3}\pi r^3$\quad 円柱 $2\pi r^3$};
+\node[anchor=west,align=left] at (4.6,-0.6) {表面積\\球 $4\pi r^2$\quad 円柱 $6\pi r^2$};
+\node[anchor=west] at (4.6,-1.9) {どちらも 球 : 円柱 $=2:3$};
+\end{tikzpicture}
+\end{document}

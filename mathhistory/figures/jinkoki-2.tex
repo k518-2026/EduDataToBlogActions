@@ -1,0 +1,14 @@
+% 遺題継承の流れ
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{luatexja}
+\usetikzlibrary{positioning}
+\begin{document}
+\begin{tikzpicture}[box/.style={draw,thick,rounded corners,align=center,minimum width=4.2cm,minimum height=1.5cm,fill=orange!10}]
+\node[box] (a) {1641年 塵劫記\\吉田光由\\答えのない問題12問};
+\node[box,right=1.4cm of a] (b) {1671年 古今算法記\\沢口一之\\さらに難しい15問};
+\node[box,right=1.4cm of b] (c) {1674年 発微算法\\関孝和\\15問に答える};
+\draw[->,very thick] (a) -- (b);
+\draw[->,very thick] (b) -- (c);
+\node[below=0.5cm of b,align=center] {問題を解いた人が、次の問題を本に載せる（遺題継承）};
+\end{tikzpicture}
+\end{document}

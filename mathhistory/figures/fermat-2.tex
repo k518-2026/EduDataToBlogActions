@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {1630年代ごろ\\余白の書き込み};
+\node[box,right=1.2cm of a] (b) {1670年\\息子が出版};
+\node[box,right=1.2cm of b] (c) {1955年以降\\谷山・志村予想};
+\node[box,right=1.2cm of c,fill=green!12] (d) {1995年\\ワイルズの証明};
+\draw[->,very thick] (a) -- (b); \draw[->,very thick] (b) -- (c); \draw[->,very thick] (c) -- (d);
+\end{tikzpicture}
+\end{document}

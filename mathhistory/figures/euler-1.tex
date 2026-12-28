@@ -1,0 +1,16 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[draw,circle,fill=orange!25,minimum size=1cm] (A) at (0,0) {A};
+\node[draw,circle,fill=orange!25,minimum size=1cm] (B) at (0,3) {B};
+\node[draw,circle,fill=orange!25,minimum size=1cm] (C) at (0,-3) {C};
+\node[draw,circle,fill=orange!25,minimum size=1cm] (D) at (5,0) {D};
+\draw[very thick] (A) to[bend left=35] (B); \draw[very thick] (A) to[bend right=35] (B);
+\draw[very thick] (A) to[bend left=35] (C); \draw[very thick] (A) to[bend right=35] (C);
+\draw[very thick] (A) -- (D); \draw[very thick] (B) -- (D); \draw[very thick] (C) -- (D);
+\node[anchor=west,align=left] at (6.5,0) {線の本数\\A：5本\\B：3本\\C：3本\\D：3本};
+\end{tikzpicture}
+\end{document}

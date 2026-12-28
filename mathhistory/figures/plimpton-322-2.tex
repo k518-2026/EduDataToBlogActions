@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (x) {逆数の組\\$x=\dfrac{12}{5},\quad \dfrac1x=\dfrac{5}{12}$};
+\node[box,below left=1cm and -1cm of x] (a) {差の半分\\$\dfrac{119}{120}$};
+\node[box,below right=1cm and -1cm of x] (b) {和の半分\\$\dfrac{169}{120}$};
+\draw[->,thick] (x) -- (a);
+\draw[->,thick] (x) -- (b);
+\node[box,below=2.9cm of x,fill=blue!8] {$\left(\dfrac{169}{120}\right)^2=1^2+\left(\dfrac{119}{120}\right)^2$};
+\end{tikzpicture}
+\end{document}

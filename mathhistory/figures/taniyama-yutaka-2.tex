@@ -1,0 +1,11 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {楕円曲線\\素数ごとの点の個数};
+\node[box,right=2.2cm of a,fill=blue!10] (b) {モジュラー形式\\対称性を持つ関数の係数};
+\draw[<->,very thick] (a) -- node[above] {一致する} (b);
+\end{tikzpicture}
+\end{document}

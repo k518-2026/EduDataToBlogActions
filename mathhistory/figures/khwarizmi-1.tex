@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[thick,fill=orange!30] (0,0) rectangle (2.4,2.4); \node at (1.2,1.2) {$x^2$};
+\draw[thick,fill=blue!20] (2.4,0) rectangle (6.4,2.4); \node at (4.4,1.2) {$5x$};
+\draw[thick,fill=blue!20] (0,2.4) rectangle (2.4,6.4); \node at (1.2,4.4) {$5x$};
+\draw[thick,dashed,fill=green!15] (2.4,2.4) rectangle (6.4,6.4); \node at (4.4,4.4) {$25$};
+\node[below] at (1.2,0) {$x$}; \node[below] at (4.4,0) {$5$};
+\node[anchor=west,align=left] at (7.2,3.2) {$x^2+10x=39$\\[4pt]$x^2+10x+25=64$\\[4pt]$(x+5)^2=8^2$\\[4pt]$x=3$};
+\end{tikzpicture}
+\end{document}

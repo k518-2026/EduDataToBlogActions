@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\fill[orange!30] (0,0) circle (3);
+\fill[white] (0,0) circle (1.8);
+\draw[thick] (0,0) circle (3); \draw[thick,dashed] (0,0) circle (1.8);
+\foreach \a in {0,60,...,300}{\draw[->,very thick,red] (\a:1.75) -- (\a:0.7);}
+\node at (0,0) {中};
+\node[anchor=west,align=left] at (3.8,0) {色の部分（殻）で定義された関数は\\中まで広げられる\\（2変数以上の場合の模式図）};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,11 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {$5=(2+i)(2-i)$\\$13=(3+2i)(3-2i)$\\4で割ると1余る素数は分かれる};
+\node[box,right=1.3cm of a,fill=blue!10] (b) {$3,\ 7,\ 11$\\4で割ると3余る素数は\\分かれない};
+\node[below=1.5cm of $(a)!0.5!(b)$] {$i=\sqrt{-1}$};
+\end{tikzpicture}
+\end{document}

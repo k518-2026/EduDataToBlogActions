@@ -1,0 +1,11 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {もとの数の世界の中の情報\\（割り算の余りの分類など）};
+\node[box,right=2.2cm of a,fill=blue!10] (b) {広げた数の世界の\\構造と素数の分かれ方};
+\draw[<->,very thick] (a) -- node[above] {対応する} (b);
+\end{tikzpicture}
+\end{document}

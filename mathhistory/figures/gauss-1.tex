@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \t/\b [count=\i from 0] in {1/100,2/99,3/98,$\cdots$/$\cdots$,50/51}{
+  \node[box,minimum width=1.3cm] (t\i) at (\i*1.8,0) {\t};
+  \node[box,minimum width=1.3cm,fill=blue!10] (b\i) at (\i*1.8,-1.4) {\b};
+  \draw[thick] (t\i) -- (b\i);
+}
+\node at (3.6,-2.6) {$101\times 50=5050$};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \i in {0,...,7}{
+  \draw[fill=orange!30] (0,\i*0.45) rectangle +(2.5,0.45);
+  \draw[fill=orange!30] (4+\i*0.3,\i*0.45) rectangle +(2.5,0.45);
+}
+\draw[dashed,thick,red] (-0.5,1.575) -- (9.5,1.575);
+\node[red,right] at (9.5,1.575) {切り口が同じ};
+\node at (4.5,-0.6) {まっすぐ積んでも、ずらして積んでも体積は同じ};
+\end{tikzpicture}
+\end{document}

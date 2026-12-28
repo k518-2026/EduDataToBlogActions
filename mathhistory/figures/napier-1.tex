@@ -1,0 +1,15 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\foreach \n/\v [count=\i from 0] in {0/1,1/2,2/4,3/8,4/16,5/32,6/64,7/128,8/256}{
+  \node[box,minimum width=1.1cm] at (\i*1.35,0) {\v};
+  \node[box,minimum width=1.1cm,fill=blue!10] at (\i*1.35,-1.2) {\n};
+}
+\node[left] at (-0.8,0) {数};
+\node[left] at (-0.8,-1.2) {回数};
+\node at (5.4,-2.4) {$8\times 32 \;\to\; 3+5=8 \;\to\; 256$};
+\end{tikzpicture}
+\end{document}

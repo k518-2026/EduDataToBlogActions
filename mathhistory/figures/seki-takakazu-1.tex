@@ -1,0 +1,12 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {未知数がいくつもある\\連立の方程式};
+\node[box,right=1.5cm of a,fill=blue!10] (b) {文字を使って書き\\1つずつ消去する};
+\node[box,right=1.5cm of b,fill=green!12] (c) {未知数1つの\\方程式を解く};
+\draw[->,very thick] (a) -- (b); \draw[->,very thick] (b) -- (c);
+\end{tikzpicture}
+\end{document}

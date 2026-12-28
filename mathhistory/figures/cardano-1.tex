@@ -1,0 +1,9 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] {$x^3+6x=20$\\[6pt]$x=\sqrt[3]{\sqrt{108}+10}-\sqrt[3]{\sqrt{108}-10}=2$\\[6pt]確かめ：$2^3+6\times 2=20$};
+\end{tikzpicture}
+\end{document}

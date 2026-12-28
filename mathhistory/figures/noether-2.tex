@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {8の倍数};
+\node[box,right=1cm of a] (b) {4の倍数};
+\node[box,right=1cm of b] (c) {2の倍数};
+\node[box,right=1cm of c,fill=green!12] (d) {整数全体};
+\draw[->,very thick] (a) -- (b); \draw[->,very thick] (b) -- (c); \draw[->,very thick] (c) -- (d);
+\node[below=0.5cm of b,xshift=1cm] {右へ行くほど大きくなり、整数全体で止まる};
+\end{tikzpicture}
+\end{document}

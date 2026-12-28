@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {1641年\\塵劫記\\12問};
+\node[box,right=1cm of a] (b) {1653年\\参両録};
+\node[box,right=1cm of b] (c) {1671年\\古今算法記\\15問};
+\node[box,right=1cm of c,fill=green!12] (d) {1674年\\発微算法};
+\draw[->,very thick] (a) -- (b); \draw[->,very thick] (b) -- (c); \draw[->,very thick] (c) -- (d);
+\end{tikzpicture}
+\end{document}

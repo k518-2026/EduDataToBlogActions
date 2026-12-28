@@ -1,0 +1,11 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {和算\\問題を出し、解き方を示す};
+\node[box,right=1.5cm of a,fill=blue!10] (b) {西洋の幾何学\\定義と公理から証明する};
+\draw[->,very thick] (a) -- node[above] {明治} (b);
+\end{tikzpicture}
+\end{document}

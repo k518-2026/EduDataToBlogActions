@@ -1,0 +1,10 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {4で割ると1余る素数\\$5=1^2+2^2$\\$13=2^2+3^2$\\$17=1^2+4^2$\\$29=2^2+5^2$};
+\node[box,right=1.5cm of a,fill=blue!8] (b) {4で割ると3余る素数\\$3,\ 7,\ 11,\ 19,\ 23$\\どれも2つの平方数の\\和にならない};
+\end{tikzpicture}
+\end{document}

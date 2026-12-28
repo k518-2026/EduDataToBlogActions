@@ -1,0 +1,13 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\node[box] (a) {$x^3=15x+4$\\解の一つは $x=4$};
+\node[box,right=1.6cm of a,fill=blue!8] (b) {公式では\\$\sqrt[3]{2+\sqrt{-121}}+\sqrt[3]{2-\sqrt{-121}}$};
+\draw[->,very thick] (a) -- node[above] {公式} (b);
+\node[box,below=1cm of b,fill=green!12] (c) {$(2+\sqrt{-1})+(2-\sqrt{-1})=4$};
+\draw[->,very thick] (b) -- (c);
+\end{tikzpicture}
+\end{document}

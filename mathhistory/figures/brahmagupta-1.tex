@@ -1,0 +1,14 @@
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{amsmath,amssymb,luatexja}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\tikzset{box/.style={draw,thick,rounded corners,align=center,fill=orange!10,inner sep=6pt},>=Stealth}
+\begin{document}
+\begin{tikzpicture}[line join=round]
+\draw[<->,thick] (-6,0) -- (6,0);
+\foreach \x in {-5,...,5}{\draw (\x,0.12) -- (\x,-0.12) node[below] {$\x$};}
+\draw[->,very thick,blue!70!black] (2,0.5) -- node[above] {$2-5=-3$} (-3,0.5);
+\node at (-3.5,1.6) {負の数（借金にたとえられる）};
+\node at (3.5,1.6) {正の数（財産にたとえられる）};
+\fill[red] (0,0) circle (3pt);
+\end{tikzpicture}
+\end{document}
