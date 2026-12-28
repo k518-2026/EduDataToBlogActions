@@ -41,10 +41,11 @@ def main() -> None:
     prompts = json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
     out = HERE / "images"
     out.mkdir(exist_ok=True)
-    wanted = sys.argv[1:] or [i for i in prompts if not (out / f"{i}.jpg").exists()]
+    wanted = sys.argv[1:] or [i for i in prompts if not (out / f"{i}.png").exists()]
     for number, article_id in enumerate(wanted, 1):
         seed = random.randrange(2**31)
-        generate(prompts[article_id], seed).save(out / f"{article_id}.jpg", quality=85)
+        image = generate(prompts[article_id], seed).quantize(256)
+        image.save(out / f"{article_id}.png", optimize=True)
         print(f"{number}/{len(wanted)} {article_id} seed={seed}", flush=True)
 
 

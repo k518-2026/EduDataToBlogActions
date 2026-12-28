@@ -130,7 +130,7 @@ def load_portraits() -> dict:
 
 
 def image_path(article: dict) -> Path | None:
-    path = IMAGES / f"{article['id']}.jpg"
+    path = IMAGES / f"{article['id']}.png"
     return path if path.exists() else None
 
 
@@ -164,7 +164,7 @@ def build_mail(article: dict, status: str) -> str:
     if portrait:
         parts += [
             f'<p><img src="{html.escape(portrait["url"])}" alt="{html.escape(portrait["caption"])}" '
-            f'style="max-width:320px;width:100%;height:auto"></p>',
+            f'width="320" style="max-width:100%;height:auto"></p>',
             f'<p>{html.escape(portrait["caption"], quote=False)}<br>画像：<a href="{html.escape(portrait["page"])}">'
             f'ウィキメディア・コモンズ</a>（{portrait["license"]}）</p>',
         ]
