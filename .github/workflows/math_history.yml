@@ -1,0 +1,66 @@
+name: Post daily math history article
+
+# 書き溜めた mathhistory/articles/ から、まだ投稿していない1本を選んで WordPress へメールで送る。
+# 言語モデルは呼ばない。投稿状態はリポジトリの変数 MATH_POST_STATUS（draft か publish。未設定は draft）。
+# 止めるときは、下の schedule をコメントアウトするか、Actions の画面でこのワークフローを無効にする。
+
+on:
+  schedule:
+    - cron: '17 22 * * *'   # 毎朝 07:17 JST
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (show the article, do not send)'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post-math-history
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Test
+        run: python mathhistory/test_post.py
+
+      - name: Post one article
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          WP_POST_EMAIL: ${{ secrets.WP_POST_EMAIL }}
+          POST_STATUS: ${{ vars.MATH_POST_STATUS || 'draft' }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python mathhistory/post.py --dry-run
+          else
+            python mathhistory/post.py
+          fi
+
+      - name: Record the posted article
+        if: inputs.dry_run != true
+        run: |
+          if [ -z "$(git status --porcelain mathhistory/posted.json)" ]; then
+            echo "No changes."
+            exit 0
+          fi
+          git config user.email "action@github.com"
+          git config user.name "GitHub Action MathHistory"
+          git add mathhistory/posted.json
+          git commit -m "Auto: record posted math history article [skip ci]"
+          git pull --rebase
+          git push

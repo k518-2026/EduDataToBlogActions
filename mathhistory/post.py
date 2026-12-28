@@ -1,0 +1,159 @@
+"""数学史の書き溜め記事を、1日1本 WordPress へメールで投稿する。
+
+言語モデルは呼ばない。標準ライブラリだけで動く。
+  python mathhistory/post.py --check     記事と台帳の検査だけ
+  python mathhistory/post.py --dry-run   選ばれる記事を表示するだけ
+  python mathhistory/post.py             送信して台帳 posted.json に記録する
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+import random
+import smtplib
+import sys
+from datetime import datetime, timedelta, timezone
+from email.mime.text import MIMEText
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ARTICLES = HERE / "articles"
+LEDGER = HERE / "posted.json"
+JST = timezone(timedelta(hours=9))
+ERAS = ("古代", "中世", "近世", "近代・現代")
+REGIONS = ("世界", "日本")
+KEYS = ("id", "era", "region", "topic", "title")
+LOW_STOCK = 7
+
+
+def load_articles(folder: Path = ARTICLES) -> list[dict]:
+    articles = []
+    for path in sorted(folder.glob("*.md")):
+        _, head, body = path.read_text(encoding="utf-8").split("---\n", 2)
+        article = dict(line.split(": ", 1) for line in head.strip().splitlines())
+        article["body"] = body.strip()
+        article["file"] = path.name
+        articles.append(article)
+    return articles
+
+
+def check(articles: list[dict]) -> list[str]:
+    """投稿してはいけない状態を列挙する。空なら合格。"""
+    problems = []
+    seen: dict[str, dict[str, str]] = {"id": {}, "topic": {}, "title": {}}
+    for a in articles:
+        name = a["file"]
+        missing = [k for k in KEYS if not a.get(k)]
+        if missing:
+            problems.append(f"{name}: 項目がない {missing}")
+            continue
+        if a["era"] not in ERAS:
+            problems.append(f"{name}: 時代が不正 {a['era']}")
+        if a["region"] not in REGIONS:
+            problems.append(f"{name}: 地域が不正 {a['region']}")
+        for key, values in seen.items():
+            if a[key] in values:
+                problems.append(f"{name}: {key} が {values[a[key]]} と重複")
+            values[a[key]] = name
+        if "http" in a["body"] or "www." in a["body"]:
+            problems.append(f"{name}: 本文にリンクがある")
+        if "参考：" not in a["body"]:
+            problems.append(f"{name}: 参考がない")
+        if len(a["body"]) < 200:
+            problems.append(f"{name}: 本文が短すぎる")
+    return problems
+
+
+def load_ledger() -> list[dict]:
+    if not LEDGER.exists():
+        return []
+    return json.loads(LEDGER.read_text(encoding="utf-8"))
+
+
+def remaining(articles: list[dict], ledger: list[dict]) -> list[dict]:
+    """id・題材・題名のどれかが投稿済みなら除く。"""
+    used = {(k, e[k]) for e in ledger for k in ("id", "topic", "title")}
+    return [a for a in articles if not any((k, a[k]) in used for k in ("id", "topic", "title"))]
+
+
+def pick(candidates: list[dict], rng: random.Random) -> dict:
+    """先に時代を等しい確率で選び、その中から1本選ぶ。"""
+    era = rng.choice(sorted({a["era"] for a in candidates}))
+    return rng.choice([a for a in candidates if a["era"] == era])
+
+
+def build_mail(article: dict, status: str) -> str:
+    paragraphs = [f"時代：{article['era']}　地域：{article['region']}", *article["body"].split("\n\n")]
+    body = "\n".join(f"<p>{html.escape(p, quote=False)}</p>" for p in paragraphs)
+    shortcodes = (
+        f"[status {status}]\n[category 数学史]\n"
+        f"[tags {article['region']}の数学史, {article['era']}, {article['topic']}]\n"
+    )
+    return f"{shortcodes}\n{body}\n[end]\n"
+
+
+def send(subject: str, body: str) -> None:
+    user = os.environ["SMTP_USER"].strip()
+    password = os.environ["SMTP_PASS"].replace(" ", "").strip()
+    target = os.environ["WP_POST_EMAIL"].strip()
+    if not (user and password and target):
+        raise SystemExit("SMTP_USER / SMTP_PASS / WP_POST_EMAIL のどれかが空です")
+    message = MIMEText(body, "html", "utf-8")
+    message["Subject"] = subject
+    message["From"] = user
+    message["To"] = target
+    host = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
+    port = int(os.environ.get("SMTP_PORT") or 587)
+    with smtplib.SMTP(host, port, timeout=30) as server:
+        server.starttls()
+        server.login(user, password)
+        server.send_message(message)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+
+    articles = load_articles()
+    problems = check(articles)
+    if problems:
+        print("\n".join(problems))
+        return 1
+    ledger = load_ledger()
+    candidates = remaining(articles, ledger)
+    print(f"記事 {len(articles)} 本、投稿済み {len(ledger)} 本、残り {len(candidates)} 本")
+    if args.check:
+        return 0
+
+    today = datetime.now(JST).strftime("%Y-%m-%d")
+    if not args.dry_run and any(e["date"] == today for e in ledger):
+        print(f"{today} は投稿済みなので何もしません")
+        return 0
+    if not candidates:
+        print("::error::書き溜めがなくなりました。記事を追加してください")
+        return 1
+
+    article = pick(candidates, random.SystemRandom())
+    status = os.environ.get("POST_STATUS") or "draft"
+    mail = build_mail(article, status)
+    print(f"選んだ記事: [{article['era']}/{article['region']}] {article['title']} （{status}）")
+    if args.dry_run:
+        print(mail)
+        return 0
+
+    send(article["title"], mail)
+    ledger.append({"date": today, "status": status, **{k: article[k] for k in KEYS}})
+    LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print("送信して台帳に記録しました")
+    if len(candidates) - 1 <= LOW_STOCK:
+        print(f"::warning::書き溜めの残りが {len(candidates) - 1} 本です")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
