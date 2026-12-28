@@ -20,10 +20,8 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 HOST = os.environ.get("DRAW_THINGS_HOST", "http://192.168.128.59:7860").rstrip("/")
 MODEL = os.environ.get("DRAW_THINGS_MODEL", "flux_2_klein_4b_i8x.ckpt")
-STYLE = (
-    "Soft watercolor and ink illustration, gentle colors, calm composition. "
-    "Every surface, page, sign and tablet is plain and unmarked, with no letters and no numbers."
-)
+# 「文字なし」と否定形で書くと、かえって看板や文字が出やすいので、肯定形だけで書く
+STYLE = "Soft watercolor and ink illustration, gentle colors, calm composition, clean blank surfaces, edge-to-edge painting."
 
 
 def generate(prompt: str, seed: int) -> Image.Image:
