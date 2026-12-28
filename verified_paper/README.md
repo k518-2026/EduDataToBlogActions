@@ -1,7 +1,7 @@
 # 検査つきの論文づくり（週1本の再開用）
 
 数字と結果の文はプログラムがデータから作り、言語モデルや人は「背景」と「考察」だけを書く。
-投稿してよいのは、6つの層を全部通った論文だけ。**自動投稿はまだつないでいない。**
+投稿してよいのは、6つの層を全部通った論文だけ。**週1回の定期実行は止めてある**（手動実行のみ）。
 
 ## 過去の仕組みの穴（2026-12-28 に確認）
 
@@ -18,6 +18,23 @@ python -m verified_paper.review <article.json>         # 別のモデル（Ollam
 python -m verified_paper.gate check <article.json>     # 6層の結果を見る
 python -m verified_paper.gate approve <article.json>   # 利用者が読んでから
 ```
+
+## 先行研究と新規性
+
+- 文献は `references.json`（書誌と、要旨や本文からの引用文）。本文に書く文は `prior.py` の固定文だけで、言語モデルは書かない。
+- どの論文にも海外3本以上、日本1本以上が必要。足りないと第1層で止まる。
+- `python -m verified_paper.gate verify-refs x` で、海外は Crossref の記録、日本は公開ページと照合する（通信が必要。自動実行には入っていない）。
+- 「本研究の新規性」の節はプログラムが作る。引いた文献と比べた範囲の新しさであり、ほかに研究がないことは確認していない。
+
+## 投稿
+
+```
+python -m verified_paper.post --dry-run   # 次に送る論文を表示するだけ
+python -m verified_paper.post             # 承認済みで未投稿の1本を送り、posted.json に記録
+```
+
+GitHub では `.github/workflows/verified_paper.yml` を手で実行する（dry run が初期値）。
+投稿状態はリポジトリ変数 `PAPER_POST_STATUS`（未設定は下書き）。定期実行は、了承後に `schedule` のコメントを外す。
 
 ## ベイズ分析
 
@@ -38,4 +55,4 @@ python -m verified_paper.gate approve <article.json>   # 利用者が読んで�
 - 「何と何を比べるか」という問いの立て方の誤りは、機械では止まらない。最初の見本では、
   男女差の符号つきの値の相関を「差の大きさ」の話にしかけて、人（作成者）が直した。
 - 文章の節の確認役も言語モデルで、見落とす。最後は人が読む。
-- 型は「国・地域の得点差」の1つだけ。参考文献と図は、まだ入れていない。
+- 型は「国・地域の得点差」の1つだけ。図は、まだ入れていない。

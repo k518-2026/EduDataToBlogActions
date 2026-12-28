@@ -13,5 +13,35 @@
         "tables": "Table I.B1.2c.29、30、31"
       }
     ]
+  },
+  "oecd_pisa2025_gender_gap_reading": {
+    "report_url": "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html",
+    "files": [
+      {
+        "path": "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx",
+        "url": "https://stat.link/files/73451bc5-en/mrq53f.xlsx",
+        "tables": "Table I.B1.2a.37"
+      },
+      {
+        "path": "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx",
+        "url": "https://stat.link/files/73451bc5-en/68stqn.xlsx",
+        "tables": "Table I.B1.2c.26、27、28"
+      }
+    ]
+  },
+  "oecd_pisa2025_gender_gap_science": {
+    "report_url": "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html",
+    "files": [
+      {
+        "path": "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx",
+        "url": "https://stat.link/files/73451bc5-en/mrq53f.xlsx",
+        "tables": "Table I.B1.2a.36"
+      },
+      {
+        "path": "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx",
+        "url": "https://stat.link/files/73451bc5-en/68stqn.xlsx",
+        "tables": "Table I.B1.2c.23、24、25"
+      }
+    ]
   }
 }

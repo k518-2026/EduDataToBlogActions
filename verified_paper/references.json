@@ -1,0 +1,96 @@
+{
+  "note": "書誌と引用箇所は OpenAlex の記録と要旨で確認した。claim は quote に書かれていることだけを日本語にする。要旨を読めない文献の結果は引かない。",
+  "checked_on": "2026-12-28",
+  "works": {
+    "else2010": {
+      "cite": "Else-Quest et al., 2010",
+      "doi": "10.1037/a0018053",
+      "year": 2010,
+      "title": "Cross-national patterns of gender differences in mathematics: A meta-analysis",
+      "reference": "Else-Quest, N. M., Hyde, J. S., & Linn, M. C. (2010). Cross-national patterns of gender differences in mathematics: A meta-analysis. Psychological Bulletin, 136(1), 103-127.",
+      "quote": "all of the mean effect sizes in mathematics achievement were very small (d < 0.15); however, national effect sizes showed considerable variability (ds = -0.42 to 0.40)",
+      "region": "海外"
+    },
+    "marks2008": {
+      "cite": "Marks, 2008",
+      "doi": "10.1080/03054980701565279",
+      "year": 2008,
+      "title": "Accounting for the gender gaps in student performance in reading and mathematics: evidence from 31 countries",
+      "reference": "Marks, G. N. (2008). Accounting for the gender gaps in student performance in reading and mathematics: Evidence from 31 countries. Oxford Review of Education, 34(1), 89-109.",
+      "quote": "The much stronger association between the gender gaps in reading and mathematics across countries",
+      "region": "海外"
+    },
+    "reilly2015": {
+      "cite": "Reilly et al., 2015",
+      "doi": "10.1037/edu0000012",
+      "year": 2015,
+      "title": "Sex differences in mathematics and science achievement: A meta-analysis of National Assessment of Educational Progress assessments",
+      "reference": "Reilly, D., Neumann, D. L., & Andrews, G. (2015). Sex differences in mathematics and science achievement: A meta-analysis of National Assessment of Educational Progress assessments. Journal of Educational Psychology, 107(3), 645-662.",
+      "quote": "small but stable mean sex differences favoring males in mathematics and science across the past 2 decades, with an effect size of d = .10 and .13",
+      "region": "海外"
+    },
+    "reilly2019": {
+      "cite": "Reilly et al., 2019",
+      "doi": "10.1037/amp0000356",
+      "year": 2019,
+      "title": "Gender differences in reading and writing achievement: Evidence from the National Assessment of Educational Progress (NAEP)",
+      "reference": "Reilly, D., Neumann, D. L., & Andrews, G. (2019). Gender differences in reading and writing achievement: Evidence from the National Assessment of Educational Progress (NAEP). American Psychologist, 74(4), 445-458.",
+      "quote": "Differences for reading were small-to-medium (d = -.32 by Grade 12), and medium-sized for writing (d = -.55 by Grade 12) and were stable over the historical time",
+      "region": "海外"
+    },
+    "stoet2013": {
+      "cite": "Stoet & Geary, 2013",
+      "doi": "10.1371/journal.pone.0057988",
+      "year": 2013,
+      "title": "Sex Differences in Mathematics and Reading Achievement Are Inversely Related: Within- and Across-Nation Assessment of 10 Years of PISA Data",
+      "reference": "Stoet, G., & Geary, D. C. (2013). Sex differences in mathematics and reading achievement are inversely related: Within- and across-nation assessment of 10 years of PISA data. PLoS ONE, 8(3), e57988.",
+      "quote": "Boys scored lower in reading in all nations in all four PISA assessments",
+      "region": "海外"
+    },
+    "reilly2012": {
+      "region": "海外",
+      "cite": "Reilly, 2012",
+      "doi": "10.1371/journal.pone.0039904",
+      "year": 2012,
+      "title": "Gender, Culture, and Sex-Typed Cognitive Abilities",
+      "reference": "Reilly, D. (2012). Gender, culture, and sex-typed cognitive abilities. PLoS ONE, 7(7), e39904.",
+      "quote": "Consistently across all nations, girls outperform boys in reading literacy, d = -.44"
+    },
+    "baye2016": {
+      "region": "海外",
+      "cite": "Baye & Monseur, 2016",
+      "doi": "10.1186/s40536-015-0015-x",
+      "year": 2016,
+      "title": "Gender differences in variability and extreme scores in an international context",
+      "reference": "Baye, A., & Monseur, C. (2016). Gender differences in variability and extreme scores in an international context. Large-scale Assessments in Education, 4, 1.",
+      "quote": "In mathematics and science, males are more frequently among the highest performing students"
+    },
+    "oberleiter2023": {
+      "region": "海外",
+      "cite": "Oberleiter et al., 2023",
+      "doi": "10.1016/j.intell.2023.101784",
+      "year": 2023,
+      "title": "Predicting cross-national sex differences in large-scale assessments",
+      "reference": "Oberleiter, S., Fries, J., Schock, L. S., Steininger, B., & Pietschnig, J. (2023). Predicting cross-national sex differences in large-scale assessments of students' reading literacy, mathematics, and science achievement: Evidence from PIRLS and TIMSS. Intelligence, 100, 101784.",
+      "quote": "Sex differences in all three domains were more pronounced in more egalitarian countries"
+    },
+    "furuta2016": {
+      "region": "日本",
+      "cite": "古田, 2016",
+      "doi": "10.11555/kyoiku.83.1_13",
+      "year": 2016,
+      "title": "学業的自己概念の形成におけるジェンダーと学校環境の影響",
+      "reference": "古田和久 (2016). 学業的自己概念の形成におけるジェンダーと学校環境の影響. 教育学研究, 83(1), 13-25.",
+      "quote": "数学と科学の得点には統計的に有意な男女差がない。これに対し、読解は両年とも女性の方が明らかに高い。"
+    },
+    "isa2014": {
+      "region": "日本",
+      "cite": "伊佐・知念, 2014",
+      "url": "https://www.jil.go.jp/institute/zassi/backnumber/2014/07/pdf/084-093.pdf",
+      "year": 2014,
+      "title": "理系科目における学力と意欲のジェンダー差",
+      "reference": "伊佐夏実・知念渉 (2014). 理系科目における学力と意欲のジェンダー差. 日本労働研究雑誌, 648, 84-93.",
+      "quote": "数学では、中1時点では男女差がみられなかったものの、中2、中3になると若干ではあるが男子のほうが高くなっている"
+    }
+  }
+}

@@ -51,13 +51,23 @@ def _num(v):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
-def build():
-    """公表元の Excel から、カタログの中身を作る（書き込みはしない）。"""
-    total = read_xlsx(SRC / "pisa2025_vol1_table_B1.2a_mrq53f.xlsx")["Table I.B1.2a.38"]
-    g = read_xlsx(SRC / "pisa2025_vol1_table_B1.4_68stqn.xlsx")
-    girls, boys, diff = g["Table I.B1.2c.29"], g["Table I.B1.2c.30"], g["Table I.B1.2c.31"]
+# 教科ごとの表番号（男女計、女子、男子、男女差）。どれも同じ2つの Excel に入っている。
+SUBJECTS = {
+    "数学": ("oecd_pisa2025_gender_gap", "38", ("29", "30", "31")),
+    "読解力": ("oecd_pisa2025_gender_gap_reading", "37", ("26", "27", "28")),
+    "科学": ("oecd_pisa2025_gender_gap_science", "36", ("23", "24", "25")),
+}
+EXTRA = ROOT / "verified_paper" / "data"  # 検査つき論文だけで使うカタログ
 
-    head = next(r for r in total if r and r[1] == "PISA 2003")
+
+def build(subject: str = "数学"):
+    """公表元の Excel から、カタログの中身を作る（書き込みはしない）。"""
+    dataset_id, total_no, (girls_no, boys_no, diff_no) = SUBJECTS[subject]
+    total = read_xlsx(SRC / "pisa2025_vol1_table_B1.2a_mrq53f.xlsx")[f"Table I.B1.2a.{total_no}"]
+    g = read_xlsx(SRC / "pisa2025_vol1_table_B1.4_68stqn.xlsx")
+    girls, boys, diff = (g[f"Table I.B1.2c.{n}"] for n in (girls_no, boys_no, diff_no))
+
+    head = next(r for r in total if r and "PISA 2025" in r)
     tcol = next(i for i, c in enumerate(head) if c == "PISA 2025")
     gcol = None
     for tbl in (girls, boys, diff):
@@ -65,7 +75,8 @@ def build():
         col = next(i for i, c in enumerate(hdr) if c and re.match(r"PISA 2025", str(c).strip()))
         assert gcol in (None, col), "列の位置が表で違う"
         gcol = col
-    assert (tcol, gcol) == (15, 19), (tcol, gcol)
+    if subject == "数学":
+        assert (tcol, gcol) == (15, 19), (tcol, gcol)
 
     def table_rows(tbl):
         return {r[0]: r for r in tbl if r and isinstance(r[0], str)}
@@ -86,7 +97,7 @@ def build():
         assert min(gi, bo) - 1 <= t <= max(gi, bo) + 1, ("男女計が男女の間にない", en)
         rows.append({
             "国・地域": ja,
-            "数学得点": round(t, 1), "男子得点": round(bo, 1), "女子得点": round(gi, 1),
+            f"{subject}得点": round(t, 1), "男子得点": round(bo, 1), "女子得点": round(gi, 1),
             "男女得点差": round(df, 1), "男女得点差の標準誤差": round(se, 1),
         })
     assert rows, "行がない"
@@ -94,30 +105,31 @@ def build():
     for en in JA:
         assert en in names_in_tables or any(en == s[0] for s in skipped), en
     jp = next(r for r in rows if r["国・地域"] == "日本")
-    assert (jp["数学得点"], jp["男女得点差"]) == (525.4, 16.3), jp
+    if subject == "数学":
+        assert (jp["数学得点"], jp["男女得点差"]) == (525.4, 16.3), jp
 
     n_sig = sum(abs(r["男女得点差"]) > 1.96 * r["男女得点差の標準誤差"] for r in rows)
     n_boys = sum(r["男女得点差"] > 0 for r in rows)
     doc = {
-        "id": "oecd_pisa2025_gender_gap",
-        "title": "【OECD PISA 2025】数学的リテラシーの男女得点差（全参加国・地域）",
+        "id": dataset_id, "subject": subject,
+        "title": f"【OECD PISA 2025】{subject}の男女得点差（全参加国・地域）",
         "category": "math", "region": "global",
         "source_name": "OECD（経済協力開発機構）PISA 2025 Results (Volume I)",
         "source_url": "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html",
         "verification": {"status": "verified", "checked_on": "2026-10-06", "note": (
             "OECD が公表した PISA 2025 Results (Volume I) の Excel（StatLink）から、tools/build_pisa2025_gender_catalog.py で機械的に作成。"
-            "男女計は Table I.B1.2a.38、女子・男子・男女差とその標準誤差は Table I.B1.2c.29/30/31。"
+            f"男女計は Table I.B1.2a.{total_no}、女子・男子・男女差とその標準誤差は Table I.B1.2c.{girls_no}/{boys_no}/{diff_no}。"
             f"男子−女子が公表の男女差と一致し、男女計が男女の間にあることを{len(rows)}件すべてで確認。手入力の数値はない。"
             "標本抽出基準についての注意（*）がOECDの表にある国（" + "・".join(JA[k] for k in sorted(SAMPLING_NOTE)) + "）も含めている。"
             + (("欠測のため除いた: " + "、".join(f"{JA[a]}（{b}）" for a, b in skipped) + "。") if skipped else ""))},
         "description": (
-            f"PISA 2025（15歳の生徒の学習到達度調査）の数学的リテラシーについて、{len(rows)}の国・地域ごとの平均得点（男女計）、男子・女子の平均得点、"
+            f"PISA 2025（15歳の生徒の学習到達度調査）の{subject}について、{len(rows)}の国・地域ごとの平均得点（男女計）、男子・女子の平均得点、"
             "男女得点差（男子−女子）、男女得点差の標準誤差。OECD平均は除いた。"
             f"男女差の正負は、男子のほうが高い国・地域が{n_boys}、女子のほうが高いところが{len(rows) - n_boys}。"
             f"男女差が標準誤差の1.96倍を超える（おおよそ5%水準で有意）のは{n_sig}。"
-            "PISA 2025の主要分野は科学で、数学は副次的な分野。標本抽出基準の注意（*）がある国・地域を含む。"),
+            "PISA 2025の主要分野は科学。標本抽出基準の注意（*）がある国・地域を含む。"),
         "unit": "点", "group_col": "国・地域", "recommended_chart": "ranking_bar",
-        "metrics": ["数学得点", "男子得点", "女子得点", "男女得点差"],
+        "metrics": [f"{subject}得点", "男子得点", "女子得点", "男女得点差"],
         "observation_unit": f"国・地域（{len(rows)}）。2025年調査の1時点",
         "sample_population_note": "各国・地域の15歳の生徒（学校に在籍する者）の標本調査。2025年実施",
         "sample_population_size": f"{len(rows)}の国・地域（OECDの公表による）",
@@ -127,9 +139,12 @@ def build():
 
 
 def main():
-    doc = build()
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print("wrote", OUT, len(doc["data"]), "rows")
+    EXTRA.mkdir(exist_ok=True)
+    for subject in SUBJECTS:
+        doc = build(subject)
+        path = OUT if subject == "数学" else EXTRA / f"{doc['id']}.json"
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print("wrote", path.name, len(doc["data"]), "rows")
 
 
 if __name__ == "__main__":

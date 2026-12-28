@@ -9,6 +9,7 @@ import json
 import os
 import random
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -38,11 +39,19 @@ JSON だけを返してください: {{"verdicts": [{{"no": 1, "supported": true
 
 
 def ask(prompt: str) -> dict:
-    body = json.dumps({"model": MODEL, "prompt": prompt, "stream": False, "format": "json",
-                       "think": False, "options": {"temperature": 0, "num_ctx": 8192}}).encode("utf-8")
-    request = urllib.request.Request(f"{HOST}/api/generate", data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=600) as response:
-        return json.loads(json.loads(response.read())["response"])
+    """答えが繰り返しに陥る（サーバーが 500 を返す）か JSON が壊れたときは、条件を少し変えてやり直す。"""
+    for temperature, repeat_penalty in ((0, 1.0), (0.2, 1.1), (0.4, 1.15)):
+        body = json.dumps({"model": MODEL, "prompt": prompt, "stream": False, "format": "json", "think": False,
+                           "options": {"temperature": temperature, "repeat_penalty": repeat_penalty,
+                                       "num_ctx": 16384, "num_predict": 4096}}).encode("utf-8")
+        request = urllib.request.Request(f"{HOST}/api/generate", data=body, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=600) as response:
+                return json.loads(json.loads(response.read())["response"])
+        except (urllib.error.HTTPError, json.JSONDecodeError) as error:
+            last = error
+            print(f"確認役の応答に失敗しました。やり直します: {error}")
+    raise last
 
 
 def review(article: dict, asker=ask) -> tuple:

@@ -67,7 +67,8 @@ def test_hand_made_data_is_stopped(good, monkeypatch):
 
     def invented(dataset_id):
         doc = real(dataset_id)
-        doc["data"][0]["数学得点"] += 1
+        if "数学得点" in doc["data"][0]:
+            doc["data"][0]["数学得点"] += 1
         return doc
 
     monkeypatch.setattr(gate, "load_catalog", invented)
@@ -83,6 +84,25 @@ def test_unofficial_source_is_stopped(monkeypatch):
     monkeypatch.setattr(gate, "OFFICIAL_HOSTS", {"www.oecd.org"})
     assert gate.check_origin("oecd_pisa2025_gender_gap")
     assert gate.check_origin("some_hand_written_data")
+
+
+def test_changed_prior_claim_is_stopped(good):
+    assert "Stoet" in good["sections"]["prior"]
+    good["sections"]["prior"] = good["sections"]["prior"].replace("大きいと報告した", "小さいと報告した", 1)
+    assert gate.run(good)["2 数字の節"]
+
+
+def test_reference_without_quote_is_stopped(monkeypatch):
+    works = gate.prior.references()
+    works["stoet2013"] = {**works["stoet2013"], "quote": ""}
+    monkeypatch.setattr(gate.prior, "references", lambda: works)
+    assert gate.check_references("数学")
+
+
+def test_too_few_prior_studies_are_stopped(monkeypatch):
+    assert not gate.check_references("科学")
+    monkeypatch.setattr(gate.prior, "keys_for", lambda subject: ["stoet2013", "else2010", "marks2008"])
+    assert any("先行研究が足りません" in e for e in gate.check_references("数学"))
 
 
 def test_extra_section_is_stopped(good):

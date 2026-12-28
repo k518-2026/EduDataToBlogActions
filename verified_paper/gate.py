@@ -18,17 +18,21 @@ import math
 import re
 import statistics
 import sys
+from functools import partial
 from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from verified_paper.bayes import KAPPAS
 from tools import build_pisa2025_gender_catalog
-from verified_paper.compose import CATALOG, COMPOSERS, COMPUTED, ROOT, SOURCES, WRITTEN, load_catalog, load_sources
+from verified_paper import prior
+from verified_paper.compose import COMPOSERS, COMPUTED, ROOT, SOURCES, WRITTEN, catalog_path, load_catalog, load_sources
 
 LOCKS = Path(__file__).with_name("locks.json")
 # 公表元の原本から作り直す関数。ここに無いデータは使えない。
-BUILDERS = {"oecd_pisa2025_gender_gap": build_pisa2025_gender_catalog.build}
+BUILDERS = {dataset: partial(build_pisa2025_gender_catalog.build, subject)
+            for subject, (dataset, *_) in build_pisa2025_gender_catalog.SUBJECTS.items()}
 # 取得元として認める公式サイト
 OFFICIAL_HOSTS = {"www.oecd.org", "stat.link"}
 JST = timezone(timedelta(hours=9))
@@ -63,6 +67,12 @@ def computed_hash(article: dict) -> str:
 
 def _simpson(values: list, step: float) -> float:
     return step / 3 * (values[0] + values[-1] + 4 * sum(values[1:-1:2]) + 2 * sum(values[2:-1:2]))
+
+
+def _ranks(values: list) -> list:
+    """同じ値には平均の順位を与える。"""
+    ordered = sorted(values)
+    return [ordered.index(v) + (ordered.count(v) + 1) / 2 for v in values]
 
 
 def bayes_check(r: float, n: int) -> list:
@@ -105,7 +115,8 @@ def check_data(article: dict) -> list:
             errors.append(f"記録した指紋と違います: {name}")
     missing = [f["path"] for f in load_sources(dataset)["files"] if f["path"] not in locks[dataset]]
     errors += [f"指紋を記録していない原本があります: {m}" for m in missing]
-    return errors + check_origin(dataset)
+    subject = load_catalog(dataset).get("subject", "数学")
+    return errors + check_origin(dataset) + check_references(subject)
 
 
 def check_origin(dataset: str) -> list:
@@ -122,6 +133,23 @@ def check_origin(dataset: str) -> list:
     return errors
 
 
+def check_references(subject: str) -> list:
+    """引く文献には、書誌・DOI・引用箇所がそろっていること。"""
+    works = prior.references()
+    errors = []
+    for key in prior.keys_for(subject):
+        work = works.get(key, {})
+        missing = [f for f in ("region", "cite", "year", "title", "reference", "quote") if not work.get(f)]
+        if not (work.get("doi") or work.get("url")):
+            missing.append("doi/url")
+        if missing:
+            errors.append(f"文献の記録が足りません: {key} {missing}")
+    regions = [works.get(k, {}).get("region") for k in prior.keys_for(subject)]
+    if regions.count("海外") < 3 or regions.count("日本") < 1:
+        errors.append(f"先行研究が足りません（海外3本以上、日本1本以上）: 海外{regions.count('海外')}本、日本{regions.count('日本')}本")
+    return errors
+
+
 def check_computed(article: dict) -> list:
     expected = COMPOSERS[article["dataset_id"]](load_catalog(article["dataset_id"]))["sections"]
     errors = [f"データから作った文と違います: {n}" for n in COMPUTED if article["sections"].get(n) != expected[n]]
@@ -135,6 +163,7 @@ def check_recompute(article: dict) -> list:
     doc = load_catalog(article["dataset_id"])
     key = COMPOSERS[article["dataset_id"]](doc)["key"]
     rows = doc["data"]
+    score = f"{doc.get('subject', '数学')}得点"
     gaps = [r["男子得点"] - r["女子得点"] for r in rows]
     errors = []
     if any(abs(g - r["男女得点差"]) > 0.15 for g, r in zip(gaps, rows)):
@@ -144,14 +173,28 @@ def check_recompute(article: dict) -> list:
         "n": len(rows), "boys": sum(g > 0 for g in pub), "girls": sum(g < 0 for g in pub),
         "boys_clear": sum(r["男女得点差"] > 1.96 * r["男女得点差の標準誤差"] for r in rows),
         "girls_clear": sum(r["男女得点差"] < -1.96 * r["男女得点差の標準誤差"] for r in rows),
-        "r": statistics.correlation([r["数学得点"] for r in rows], pub),
-        "r_abs": statistics.correlation([r["数学得点"] for r in rows], [abs(g) for g in pub]),
+        "r": statistics.correlation([r[score] for r in rows], pub),
+        "r_abs": statistics.correlation([r[score] for r in rows], [abs(g) for g in pub]),
+        "rho": statistics.correlation(_ranks([r[score] for r in rows]), _ranks(pub)),
+        "rho_abs": statistics.correlation(_ranks([r[score] for r in rows]), _ranks([abs(g) for g in pub])),
     }
     errors += [f"検算と合いません: {k} {key[k]} / {v}" for k, v in other.items() if abs(key[k] - v) > 1e-9]
     for name, r in (("signed", other["r"]), ("abs", other["r_abs"])):
         pairs = zip(key[f"bayes_{name}"], bayes_check(r, len(rows)))
         if any(not math.isclose(x, y, rel_tol=1e-4) for mine, theirs in pairs for x, y in zip(mine, theirs)):
             errors.append(f"ベイズファクターが検算と合いません: {name}")
+    cross = key["cross"]
+    gaps_by = {name: {r["国・地域"]: r["男女得点差"] for r in load_catalog(d)["data"]}
+               for name, d in (("math", prior.MATH), ("reading", prior.READING), ("science", prior.SCIENCE))}
+    common = [c for c in gaps_by["math"] if c in gaps_by["reading"]]
+    mean_abs = {name: statistics.fmean(abs(v) for v in g.values()) for name, g in gaps_by.items()}
+    again = {"cross_n": len(common), "ratio": mean_abs["reading"] / mean_abs["math"],
+             "cross_r": statistics.correlation([gaps_by["math"][c] for c in common], [gaps_by["reading"][c] for c in common]),
+             **{f"us_{name}": g["アメリカ"] for name, g in gaps_by.items()},
+             **{f"jp_{name}": g["日本"] for name, g in gaps_by.items()},
+             **{f"jpse_{name}": next(r["男女得点差の標準誤差"] for r in load_catalog(d)["data"] if r["国・地域"] == "日本")
+                for name, d in (("math", prior.MATH), ("reading", prior.READING), ("science", prior.SCIENCE))}}
+    errors += [f"検算と合いません: {k} {cross[k]} / {v}" for k, v in again.items() if abs(cross[k] - v) > 1e-9]
     return errors
 
 
@@ -200,18 +243,45 @@ def passed(article: dict) -> bool:
     return not any(run(article).values())
 
 
+def verify_references() -> int:
+    """DOI を Crossref に問い合わせ、題名と発行年が記録と合うかを確かめる。"""
+    failed = 0
+    for key, work in prior.references().items():
+        if work["region"] == "日本":  # 日本の論文は、公開ページに題名があるかを確かめる
+            url = f"https://doi.org/{work['doi']}" if work.get("doi") else work["url"]
+            with urlopen(Request(url, headers={"User-Agent": "verified-paper/1.0"}), timeout=60) as response:
+                body = response.read()
+                ok = body[:4] == b"%PDF" if url.endswith(".pdf") else work["title"] in body.decode("utf-8", "replace")
+            failed += not ok
+            print(f"{'一致' if ok else '不一致'}  {key}  {url}")
+            continue
+        request = Request(f"https://api.crossref.org/works/{work['doi']}", headers={"User-Agent": "verified-paper/1.0"})
+        with urlopen(request, timeout=40) as response:
+            message = json.load(response)["message"]
+        title = " ".join(message.get("title", [""]) + message.get("subtitle", []))
+        squash = lambda s: re.sub(r"[^a-z0-9]", "", re.sub(r"<[^>]+>", "", s.lower()))
+        years = {message[k]["date-parts"][0][0] for k in ("published-print", "published-online", "published", "issued") if k in message}
+        ok = squash(work["title"])[:60] in squash(title) and work["year"] in years
+        failed += not ok
+        print(f"{'一致' if ok else '不一致'}  {key}  {work['doi']}  {sorted(years)}  {title[:80]}")
+    return 1 if failed else 0
+
+
 def main(command: str, target: str) -> int:
     if command == "lock":
         doc = load_catalog(target)
         if doc.get("verification", {}).get("status") != "verified":
             print("検証済みでないデータは指紋を記録しません")
             return 1
-        files = [CATALOG / f"{target}.json", SOURCES] + [ROOT / f["path"] for f in load_sources(target)["files"]]
+        others = [catalog_path(d) for d in (prior.MATH, prior.READING, prior.SCIENCE) if d != target]
+        files = [catalog_path(target), *others, SOURCES, prior.REFERENCES] + [ROOT / f["path"] for f in load_sources(target)["files"]]
         locks = json.loads(LOCKS.read_text(encoding="utf-8")) if LOCKS.exists() else {}
         locks[target] = {f.relative_to(ROOT).as_posix(): file_sha(f) for f in files}
         LOCKS.write_text(json.dumps(locks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         print(f"記録しました: {len(files)} ファイル")
         return 0
+    if command == "verify-refs":
+        return verify_references()
     path = Path(target)
     article = json.loads(path.read_text(encoding="utf-8"))
     if command == "build":
