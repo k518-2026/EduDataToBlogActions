@@ -2,11 +2,11 @@ name: Post one verified paper
 
 # 関所を全部通り、人が承認した論文だけを1本、WordPress へメールで送る。承認済みがなければ何も送らない。
 # 言語モデルは呼ばない。投稿状態はリポジトリの変数 PAPER_POST_STATUS（draft か publish。未設定は draft）。
-# 週1回の定期実行は、利用者の了承が出るまで止めてある（下の schedule のコメントを外すと有効になる）。
+# 毎週金曜の朝に定期実行する。PAPER_POST_STATUS が未設定のあいだは下書きで、公開はされない。
 
 on:
-  # schedule:
-  #   - cron: '23 22 * * 0'   # 毎週月曜 07:23 JST
+  schedule:
+    - cron: '23 22 * * 4'   # 毎週金曜 07:23 JST（木曜 22:23 UTC）
   workflow_dispatch:
     inputs:
       dry_run:
@@ -43,8 +43,8 @@ jobs:
         run: |
           mkdir -p data/source/statehist
           f="data/source/statehist/BOP Extended State History Data.xlsx"
-          curl -sSfL -o "$f" "https://drive.google.com/uc?export=download&id=1OExJ70t0YBzlV1vhUE11bbQTW8tJH7cW"
-          echo "019e4ab22141b939a9c60466f1c51620a127fc8c8a83638c8da07bd928b269a7  $f" | sha256sum -c -
+          # 取れないときは、この資料を使う論文だけが検査（指紋の照合）で止まり、ほかの論文は送れる
+          curl -sSfL -o "$f" "https://drive.google.com/uc?export=download&id=1OExJ70t0YBzlV1vhUE11bbQTW8tJH7cW" || echo "::warning::国家の歴史の資料を取得できませんでした"
 
       - name: Test
         run: python -m pytest -q tests/test_gate.py tests/test_verified_post.py

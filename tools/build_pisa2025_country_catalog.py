@@ -121,7 +121,74 @@ def history() -> tuple:
     return out, skipped
 
 
+def _escs_table(name: str) -> dict:
+    return {r[0]: r for r in read_xlsx(ESCS_FILE)[name] if r and isinstance(r[0], str)}
+
+
+def escs_link() -> tuple:
+    """得点のばらつきのうち ESCS で説明される割合（%）。教科ごとに値が違う。"""
+    tables = {"数学": "Table I.B1.2b.27", "読解力": "Table I.B1.2b.26", "科学": "Table I.B1.2b.25"}
+    out, skipped = {en: {} for en in JA}, {}
+    for subject, name in tables.items():
+        sheet = read_xlsx(ESCS_FILE)[name]
+        head = next(r for r in sheet if r and "PISA 2025" in r)
+        col = head.index("PISA 2025")
+        rows = _escs_table(name)
+        for en in JA:
+            value = _num(rows[en][col]) if en in rows and col < len(rows[en]) else None
+            out[en][f"指標値_{subject}"] = None if value is None else round(value, 2)
+    for en in list(out):
+        if all(v is None for v in out[en].values()):
+            skipped[en] = "割合の値がない"
+            del out[en]
+    assert out["Japan"]["指標値_数学"] == 8.35, out["Japan"]
+    return out, skipped
+
+
+def _variation(col: int, heading: str, digits: int, japan: float) -> tuple:
+    """Table I.B1.2b.18（全学年の生徒）の1列。"""
+    sheet = read_xlsx(ESCS_FILE)["Table I.B1.2b.18"]
+    head = next(r for r in sheet if r and any(isinstance(c, str) and c.startswith("Mean ESCS") for c in r))
+    assert head[col].startswith(heading), head
+    rows = _escs_table("Table I.B1.2b.18")
+    out, skipped = {}, {}
+    for en in JA:
+        value = _num(rows[en][col]) if en in rows and col < len(rows[en]) else None
+        if value is None:
+            skipped[en] = "値がない"
+        else:
+            out[en] = {"指標値": round(value, digits)}
+    assert out["Japan"]["指標値"] == japan, out["Japan"]
+    return out, skipped
+
+
+def inclusion() -> tuple:
+    return _variation(13, "Index of social inclusion", 2, 77.99)
+
+
+def escs_variation() -> tuple:
+    return _variation(4, "Total variation in ESCS", 3, 0.508)
+
+
 FACTORS = {
+    "pisa2025_by_escslink": {
+        "factor": "escslink", "reader": escs_link, "name": "家庭背景と得点の結びつきの強さ", "unit": "%", "log": False,
+        "title": "PISA 2025の平均得点と、家庭背景と得点の結びつきの強さ",
+        "source_name": "OECD PISA 2025 Results (Volume I)",
+        "note": "指標は、得点のばらつきのうちESCSで説明される割合（Table I.B1.2b.25、26、27）。値が大きいほど家庭背景と得点の結びつきが強い。",
+    },
+    "pisa2025_by_inclusion": {
+        "factor": "inclusion", "reader": inclusion, "name": "社会的な混ざり具合の指数", "unit": "指数", "log": False,
+        "title": "PISA 2025の平均得点と学校の社会的な混ざり具合",
+        "source_name": "OECD PISA 2025 Results (Volume I)",
+        "note": "指標は Table I.B1.2b.18 の social inclusion の指数。ESCSのばらつきのうち学校の中にある割合で、大きいほど家庭背景の違う生徒が同じ学校にいる。",
+    },
+    "pisa2025_by_escsvar": {
+        "factor": "escsvar", "reader": escs_variation, "name": "家庭背景のばらつき", "unit": "分散", "log": False,
+        "title": "PISA 2025の平均得点と家庭背景のばらつき",
+        "source_name": "OECD PISA 2025 Results (Volume I)",
+        "note": "指標は Table I.B1.2b.18 のESCSの全体の分散。大きいほど国の中の家庭背景の違いが大きい。",
+    },
     "pisa2025_by_gdp": {
         "factor": "gdp", "reader": gdp, "name": "一人当たりGDP", "unit": "国際ドル", "log": True,
         "title": "PISA 2025の平均得点と一人当たりGDP",

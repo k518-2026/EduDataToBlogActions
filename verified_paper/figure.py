@@ -52,7 +52,8 @@ def render(doc: dict, path: Path) -> None:
     rcParams["axes.unicode_minus"] = False
     data = points(doc)
     name = SHORT[doc["factor"]]
-    axis_label = {"gdp": f"{name}（国際ドル、対数目盛）", "escs": f"{name}（指標）", "history": f"{name}（年）"}[doc["factor"]]
+    axis_label = {"gdp": f"{name}（国際ドル、対数目盛）", "escs": f"{name}（指標）", "history": f"{name}（年）",
+                  "escslink": f"{name}（ESCSで説明される割合、%）", "inclusion": f"{name}（0～100）", "escsvar": f"{name}（ESCSの分散）"}[doc["factor"]]
     fig, axes = plt.subplots(3, 1, figsize=(8.4, 15), dpi=150)
     for ax, letter, subject in zip(axes, "ABC", SUBJECTS):
         items = data[subject]

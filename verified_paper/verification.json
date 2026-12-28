@@ -1,0 +1,44 @@
+{
+  "004_pisa2025_gdp.json": {
+    "date": "2026-12-28",
+    "content": "66cece009a83e2cfd95e073b61cd6b84de37ecb4cfe1fe7bc0c64719b86beb41",
+    "checked": 30,
+    "r_checked": true,
+    "problems": []
+  },
+  "005_pisa2025_escs.json": {
+    "date": "2026-12-28",
+    "content": "1f1b68faaeaabae2c6db1ba72e2b939da2c61548172b1e28d095ebe3077b2418",
+    "checked": 30,
+    "r_checked": true,
+    "problems": []
+  },
+  "006_pisa2025_statehistory.json": {
+    "date": "2026-12-28",
+    "content": "4aab5d28cd06d21d1a954ce17c3de56408c3ea1a25d220a2eb165b6601af5c55",
+    "checked": 30,
+    "r_checked": true,
+    "problems": []
+  },
+  "007_pisa2025_escslink.json": {
+    "date": "2026-12-28",
+    "content": "2d6a1c5319ef57829c2deec56da4bb55af1bcd4a371e88074b025173b167c185",
+    "checked": 30,
+    "r_checked": true,
+    "problems": []
+  },
+  "008_pisa2025_inclusion.json": {
+    "date": "2026-12-28",
+    "content": "be43074c0170557cb1d54997c1bf4efedf31cafb066004ded10b7e7017e1c25a",
+    "checked": 30,
+    "r_checked": true,
+    "problems": []
+  },
+  "009_pisa2025_escsvar.json": {
+    "date": "2026-12-28",
+    "content": "9554b0d693baac3884e0170e4638cbc3923e4ee54b39851d8c9a07e2c1d48351",
+    "checked": 30,
+    "r_checked": true,
+    "problems": []
+  }
+}

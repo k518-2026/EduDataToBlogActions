@@ -229,7 +229,8 @@ def check_recompute(article: dict) -> list:
     key = COMPOSERS[article["dataset_id"]](doc)["key"]
     errors = []
     for subject in SUBJECTS:
-        rows = [r for r in doc["data"] if r[f"{subject}得点"] is not None]
+        rows = [dict(r, 指標値=r[f"指標値_{subject}"] if f"指標値_{subject}" in r else r["指標値"]) for r in doc["data"]]
+        rows = [r for r in rows if r[f"{subject}得点"] is not None and r["指標値"] is not None]
         y = [r[f"{subject}得点"] for r in rows]
         x = [math.log(r["指標値"], 10) if doc["log"] else float(r["指標値"]) for r in rows]
         groups = _thirds_check(rows, subject)

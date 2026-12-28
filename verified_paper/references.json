@@ -2,41 +2,140 @@
  "note": "書誌と引用箇所は OpenAlex の記録と要旨（日本の文献は J-STAGE と国立教育政策研究所の公開ページ）で確認した。文にするのは quote に書かれていることと要旨の範囲だけ。",
  "checked_on": "2026-12-28",
  "works": {
-  "woessmann2016": {"region": "海外", "cite": "Woessmann, 2016", "doi": "10.1257/jep.30.3.3", "year": 2016,
+  "woessmann2016": {
+   "region": "海外",
+   "cite": "Woessmann, 2016",
+   "doi": "10.1257/jep.30.3.3",
+   "year": 2016,
    "title": "The Importance of School Systems: Evidence from International Differences in Student Achievement",
    "reference": "Woessmann, L. (2016). The importance of school systems: Evidence from international differences in student achievement. Journal of Economic Perspectives, 30(3), 3-32.",
-   "quote": "The available evidence suggests that differences in expenditures and class size play a limited role in explaining cross-country achievement differences, but that differences in teacher quality and instruction time do matter."},
-  "araki2026": {"region": "海外", "cite": "Araki, 2026", "doi": "10.1016/j.stueduc.2026.101636", "year": 2026,
+   "quote": "The available evidence suggests that differences in expenditures and class size play a limited role in explaining cross-country achievement differences, but that differences in teacher quality and instruction time do matter."
+  },
+  "araki2026": {
+   "region": "海外",
+   "cite": "Araki, 2026",
+   "doi": "10.1016/j.stueduc.2026.101636",
+   "year": 2026,
    "title": "The paradox of economic development and academic achievement: Evidence from PISA for 77 economies over 20 years",
    "reference": "Araki, S. (2026). The paradox of economic development and academic achievement: Evidence from PISA for 77 economies over 20 years. Studies in Educational Evaluation, 90, 101636.",
-   "quote": "cross-sectional analyses first confirm a substantially positive GDP-PISA association worldwide. However, longitudinal country-fixed effects models reveal that economic growth negatively predicts PISA scores, notably in high-income nations."},
-  "sirin2005": {"region": "海外", "cite": "Sirin, 2005", "doi": "10.3102/00346543075003417", "year": 2005,
+   "quote": "cross-sectional analyses first confirm a substantially positive GDP-PISA association worldwide. However, longitudinal country-fixed effects models reveal that economic growth negatively predicts PISA scores, notably in high-income nations."
+  },
+  "sirin2005": {
+   "region": "海外",
+   "cite": "Sirin, 2005",
+   "doi": "10.3102/00346543075003417",
+   "year": 2005,
    "title": "Socioeconomic Status and Academic Achievement: A Meta-Analytic Review of Research",
    "reference": "Sirin, S. R. (2005). Socioeconomic status and academic achievement: A meta-analytic review of research. Review of Educational Research, 75(3), 417-453.",
-   "quote": "The results showed a medium to strong SES–achievement relation. This relation, however, is moderated by the unit, the source, the range of SES variable, and the type of SES–achievement measure."},
-  "chmielewski2019": {"region": "海外", "cite": "Chmielewski, 2019", "doi": "10.1177/0003122419847165", "year": 2019,
+   "quote": "The results showed a medium to strong SES–achievement relation. This relation, however, is moderated by the unit, the source, the range of SES variable, and the type of SES–achievement measure."
+  },
+  "chmielewski2019": {
+   "region": "海外",
+   "cite": "Chmielewski, 2019",
+   "doi": "10.1177/0003122419847165",
+   "year": 2019,
    "title": "The Global Increase in the Socioeconomic Achievement Gap, 1964 to 2015",
    "reference": "Chmielewski, A. K. (2019). The global increase in the socioeconomic achievement gap, 1964 to 2015. American Sociological Review, 84(3), 517-544.",
-   "quote": "for each of the three SES variables examined, achievement gaps increased in a majority of sample countries."},
-  "borcan2018": {"region": "海外", "cite": "Borcan et al., 2018", "doi": "10.1007/s10887-017-9152-0", "year": 2018,
+   "quote": "for each of the three SES variables examined, achievement gaps increased in a majority of sample countries."
+  },
+  "borcan2018": {
+   "region": "海外",
+   "cite": "Borcan et al., 2018",
+   "doi": "10.1007/s10887-017-9152-0",
+   "year": 2018,
    "title": "State history and economic development: evidence from six millennia",
    "reference": "Borcan, O., Olsson, O., & Putterman, L. (2018). State history and economic development: Evidence from six millennia. Journal of Economic Growth, 23(1), 1-40.",
-   "quote": "the current level of economic development across countries has a hump-shaped relationship with accumulated state history."},
-  "kondo2012": {"region": "日本", "cite": "近藤, 2012", "doi": "10.11151/eds.90.101", "year": 2012,
+   "quote": "the current level of economic development across countries has a hump-shaped relationship with accumulated state history."
+  },
+  "kondo2012": {
+   "region": "日本",
+   "cite": "近藤, 2012",
+   "doi": "10.11151/eds.90.101",
+   "year": 2012,
    "title": "社会空間と学力の階層差",
    "reference": "近藤博之 (2012). 社会空間と学力の階層差. 教育社会学研究, 90, 101-121.",
-   "quote": "マクロな社会の変化とともに学力差に対する要因構造の転換が進み，教育達成の階層差は単純には縮小していかないとの結論が導かれた。"},
-  "taki2010": {"region": "日本", "cite": "多喜, 2010", "doi": "10.11218/ojjams.25.229", "year": 2010,
+   "quote": "マクロな社会の変化とともに学力差に対する要因構造の転換が進み，教育達成の階層差は単純には縮小していかないとの結論が導かれた。"
+  },
+  "taki2010": {
+   "region": "日本",
+   "cite": "多喜, 2010",
+   "doi": "10.11218/ojjams.25.229",
+   "year": 2010,
    "title": "社会経済的地位と学力の国際比較",
    "reference": "多喜弘文 (2010). 社会経済的地位と学力の国際比較：後期中等教育段階における教育と不平等の日本的特徴. 理論と方法, 25(2), 229-248.",
-   "quote": "出身階層と学力の関連パターンが，教育制度の類型によって大きく異なることが示された．"},
-  "hashino2009": {"region": "日本", "cite": "橋野, 2009", "doi": "10.11151/eds.84.185", "year": 2009,
+   "quote": "出身階層と学力の関連パターンが，教育制度の類型によって大きく異なることが示された．"
+  },
+  "hashino2009": {
+   "region": "日本",
+   "cite": "橋野, 2009",
+   "doi": "10.11151/eds.84.185",
+   "year": 2009,
    "title": "教育支出における生産性と効率性",
    "reference": "橋野晶寛 (2009). 教育支出における生産性と効率性：セミパラメトリック確率的フロンティアモデルによる計量的実証. 教育社会学研究, 84, 185-205.",
-   "quote": "In terms of the mean level, an increase in educational expenditures has some positive effect. However, the production function is concave, and therefore there is a tendency for the effect of additional units of expenditure to diminish."},
-  "mori2025": {"region": "日本", "cite": "森, 2025", "url": "https://www.nier.go.jp/kankou_kiyou/154/b09.pdf", "year": 2025,
+   "quote": "In terms of the mean level, an increase in educational expenditures has some positive effect. However, the production function is concave, and therefore there is a tendency for the effect of additional units of expenditure to diminish."
+  },
+  "mori2025": {
+   "region": "日本",
+   "cite": "森, 2025",
+   "url": "https://www.nier.go.jp/kankou_kiyou/154/b09.pdf",
+   "year": 2025,
    "title": "PISA 調査における社会経済文化的背景の測定と分析",
    "reference": "森いづみ (2025). PISA調査における社会経済文化的背景の測定と分析. 国立教育政策研究所紀要, 154.",
-   "quote": "the relationship between the ESCS and mathematics scores in Japan is relatively weaker than that in other countries."}
+   "quote": "the relationship between the ESCS and mathematics scores in Japan is relatively weaker than that in other countries."
+  },
+  "chiu2005": {
+   "region": "海外",
+   "cite": "Chiu & Khoo, 2005",
+   "doi": "10.3102/00028312042004575",
+   "year": 2005,
+   "title": "Effects of Resources, Inequality, and Privilege Bias on Achievement: Country, School, and Student Level Analyses",
+   "reference": "Chiu, M. M., & Khoo, L. (2005). Effects of resources, inequality, and privilege bias on achievement: Country, school, and student level analyses. American Educational Research Journal, 42(4), 575-603.",
+   "quote": "Students in countries with higher inequality, clustering of privileged students, or unequal distribution of certified teachers typically had lower scores."
+  },
+  "condron2011": {
+   "region": "海外",
+   "cite": "Condron, 2011",
+   "doi": "10.3102/0013189X11401021",
+   "year": 2011,
+   "title": "Egalitarianism and Educational Excellence: Compatible Goals for Affluent Societies?",
+   "reference": "Condron, D. J. (2011). Egalitarianism and educational excellence: Compatible goals for affluent societies? Educational Researcher, 40(2), 47-55.",
+   "quote": "egalitarian countries have higher average achievement, higher percentages of very highly skilled students, and lower percentages of very low-skilled students than do less egalitarian countries."
+  },
+  "hanushek2006": {
+   "region": "海外",
+   "cite": "Hanushek & Woessmann, 2006",
+   "doi": "10.1111/j.1468-0297.2006.01076.x",
+   "year": 2006,
+   "title": "Does Educational Tracking Affect Performance and Inequality? Differences-in-Differences Evidence Across Countries",
+   "reference": "Hanushek, E. A., & Woessmann, L. (2006). Does educational tracking affect performance and inequality? Differences-in-differences evidence across countries. The Economic Journal, 116(510), C63-C76.",
+   "quote": "early tracking increases educational inequality. While less clear, there is also a tendency for early tracking to reduce mean performance."
+  },
+  "vandewerfhorst2010": {
+   "region": "海外",
+   "cite": "Van de Werfhorst & Mijs, 2010",
+   "doi": "10.1146/annurev.soc.012809.102538",
+   "year": 2010,
+   "title": "Achievement Inequality and the Institutional Structure of Educational Systems: A Comparative Perspective",
+   "reference": "Van de Werfhorst, H. G., & Mijs, J. J. B. (2010). Achievement inequality and the institutional structure of educational systems: A comparative perspective. Annual Review of Sociology, 36, 407-428.",
+   "quote": "inequalities are magnified by national-level tracking institutions and that standardization decreases inequality."
+  },
+  "jenkins2008": {
+   "region": "海外",
+   "cite": "Jenkins et al., 2008",
+   "doi": "10.1080/03054980701542039",
+   "year": 2008,
+   "title": "Social segregation in secondary schools: how does England compare with other countries?",
+   "reference": "Jenkins, S. P., Micklewright, J., & Schnepf, S. V. (2008). Social segregation in secondary schools: How does England compare with other countries? Oxford Review of Education, 34(1), 21-37.",
+   "quote": "Cross-country differences in segregation are associated with the prevalence of selective choice of pupils by schools."
+  },
+  "gutierrez2020": {
+   "region": "海外",
+   "cite": "Gutiérrez et al., 2020",
+   "doi": "10.1007/s10888-019-09437-3",
+   "year": 2020,
+   "title": "School Segregation Across the World: Has Any Progress Been Made in Reducing the Separation of the Rich from the Poor?",
+   "reference": "Gutiérrez, G., Jerrim, J., & Torres, R. (2020). School segregation across the world: Has any progress been made in reducing the separation of the rich from the poor? The Journal of Economic Inequality, 18(2), 157-179.",
+   "quote": "the segregation of rich and poor students has remained broadly unchanged across OECD countries."
+  }
  }
 }

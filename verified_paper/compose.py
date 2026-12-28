@@ -19,7 +19,8 @@ SOURCES = Path(__file__).with_name("sources.json")
 
 SUBJECTS = ("数学", "読解力", "科学")
 GROUPS = ("下位群", "中位群", "上位群")
-SHORT = {"gdp": "一人当たりGDP", "escs": "ESCSの平均", "history": "国家の歴史の長さ"}
+SHORT = {"gdp": "一人当たりGDP", "escs": "ESCSの平均", "history": "国家の歴史の長さ",
+         "escslink": "家庭背景と得点の結びつきの強さ", "inclusion": "社会的な混ざり具合の指数", "escsvar": "家庭背景のばらつき"}
 
 
 def load_sources(dataset_id: str) -> dict:
@@ -50,8 +51,15 @@ def thirds(doc: dict, rows: list) -> list:
     return [[r for r in ordered if group_of[r["国・地域"]] == g] for g in range(3)]
 
 
+def per_subject(doc: dict) -> bool:
+    """指標の値が教科ごとに違うデータ。"""
+    return any("指標値" not in r for r in doc["data"])
+
+
 def subset(doc: dict, subject: str) -> list:
-    return [r for r in doc["data"] if r[f"{subject}得点"] is not None]
+    """その教科の得点と指標がそろう行。指標値は、その教科の値を入れて返す。"""
+    rows = [dict(r, 指標値=r.get(f"指標値_{subject}", r.get("指標値"))) for r in doc["data"] if r[f"{subject}得点"] is not None]
+    return [r for r in rows if r["指標値"] is not None]
 
 
 def analyze_subject(doc: dict, subject: str) -> dict:
@@ -151,6 +159,10 @@ def _value(doc: dict, v: float) -> str:
         return f"{v:,.0f}国際ドル"
     if doc["factor"] == "history":
         return f"{v:,.0f}年"
+    if doc["factor"] == "escslink":
+        return f"{v:.1f}%"
+    if doc["factor"] in ("inclusion", "escsvar"):
+        return f"{v:.2f}" if doc["factor"] == "escsvar" else f"{v:.1f}"
     return f"{v:+.2f}"
 
 
@@ -172,7 +184,23 @@ def _listed(pairs: list) -> str:
     return "、".join(f"{name}（{value:+.1f}点）" for name, value in pairs)
 
 
+def _group_table_by_subject(doc: dict, results: dict) -> str:
+    """指標の値が教科ごとに違うときは、群も範囲も教科ごとに示す。"""
+    lines = ["群|" + "|".join(f"{s}の平均（SD、国の数、指標の範囲）" for s in SUBJECTS)]
+    members = {s: thirds(doc, subset(doc, s)) for s in SUBJECTS}
+    for i, group in enumerate(GROUPS):
+        cells = []
+        for subject, a in results.items():
+            values = [r["指標値"] for r in members[subject][i]]
+            cells.append(f"{a['means'][i]:.1f}（{a['sds'][i]:.1f}、{a['n_groups'][i]}、{_value(doc, min(values))}～{_value(doc, max(values))}）")
+        lines.append(f"{group}|" + "|".join(cells))
+    lines.append("SDは群の中の国どうしの標準偏差。指標の値は教科ごとに違うので、群に入る国・地域も教科ごとに少し違う。")
+    return "\n".join(lines)
+
+
 def _group_table(doc: dict, results: dict) -> str:
+    if per_subject(doc):
+        return _group_table_by_subject(doc, results)
     lines = ["群|指標の範囲|" + "|".join(f"{s}の平均（SD、国の数）" for s in SUBJECTS)]
     for i, (group, members) in enumerate(zip(GROUPS, thirds(doc, doc["data"]))):
         values = [r["指標値"] for r in members]
@@ -230,6 +258,9 @@ def compose_factor(doc: dict) -> dict:
         "gdp": "一人当たりGDPは、世界銀行が公表する購買力平価の値（2021年基準の国際ドル、2024年）である。値の偏りが大きいので、相関と回帰には常用対数にして使った。",
         "escs": "ESCSは、PISAが生徒への質問から作る、親の職業・親の学歴・家庭の持ち物をまとめた指標で、値が大きいほど家庭の背景が恵まれていることを表す。ここでは国・地域の平均を使った。親の所得そのものではない。",
         "history": "国家の歴史の長さは、Borcan・Olsson・Puttermanのデータで、部族を超える政府が現在の国の領域にあった最初の50年の区切りから2000年までの年数とした。途中の中断や外国による支配は考えていない。同じ表の指数（中断や支配を重みづけしたもの）でも相関を確かめた。",
+        "escslink": "指標は、各国・地域で、生徒の得点のばらつきのうちESCS（親の職業・親の学歴・家庭の持ち物をまとめたPISAの指標）で説明される割合である。値が大きいほど、家庭背景と得点の結びつきが強い。教科ごとの公表値を使った。",
+        "inclusion": "指標は、OECDが公表する社会的な混ざり具合の指数で、生徒の家庭背景（ESCS）のばらつきのうち学校の中にある割合を表す。値が大きいほど、家庭背景の違う生徒が同じ学校で学んでいる。",
+        "escsvar": "指標は、各国・地域の中の生徒の家庭背景（ESCS）の分散である。値が大きいほど、国の中の家庭背景の違いが大きい。",
     }[factor]
     excluded = f"次の国・地域は対象から除いた：{'、'.join(doc['excluded'])}。" if doc["excluded"] else ""
     methodology = (
@@ -246,7 +277,8 @@ def compose_factor(doc: dict) -> dict:
 
     paragraphs, bayes = [], []
     per, unit = {"gdp": ("一人当たりGDPが10倍になるごとに", 1), "history": ("国家の歴史が1000年長いごとに", 1000),
-                 "escs": ("ESCSの平均が1大きいごとに", 1)}[factor]
+                 "escs": ("ESCSの平均が1大きいごとに", 1), "escslink": ("ESCSで説明される割合が10ポイント大きいごとに", 10),
+                 "inclusion": ("指数が10大きいごとに", 10), "escsvar": ("ESCSの分散が0.5大きいごとに", 0.5)}[factor]
     for subject, a in results.items():
         low, high = _ci(a["r"], a["n"])
         paragraphs.append(
@@ -288,6 +320,9 @@ def compose_factor(doc: dict) -> dict:
             "gdp": "一人当たりGDPは国の経済活動の大きさで、家庭の所得や教育に使ったお金ではない。2024年の一時点の値で、値が特に大きい小さな国・地域も含む。",
             "escs": "ESCSは生徒の回答から作った指標で、親の所得は含まれない。同じ調査の生徒の回答と得点の集計であり、国による回答の仕方の違いがありうる。",
             "history": "国家の歴史の長さは2000年までの値で、現在の国の領域に当てはめた近似である。年数の数え方を変えると群の分け方も変わる。一部の国・地域は表にない。",
+            "escslink": "この指標は国・地域の中の関係の強さで、生徒一人一人の得点が家庭で決まることを意味しない。指標も得点も同じ調査の同じ生徒の集まりから計算されている。",
+            "inclusion": "この指数は学校の中の混ざり方を家庭背景の分散で表したもので、学級の中の混ざり方や、混ざることで生徒がどう学ぶかは分からない。学校制度や住む地域の違いと分けられない。",
+            "escsvar": "ESCSは生徒の回答から作った指標で、親の所得は含まれない。ばらつきは国・地域の経済の大きさや学校に通う生徒の割合とも関係しうる。",
         }[factor]
         + "3つの教科と2種類の分析を行ったことの影響は補正していない。国・地域は無作為に選んだ標本ではないので、p値やベイズファクターは目安である。"
         "調査の標本抽出基準について注意がついた国・地域も含んでいる。\n\n"
@@ -333,7 +368,8 @@ def compose_factor(doc: dict) -> dict:
     return {"sections": sections, "key": key, "names": [r["国・地域"] for r in doc["data"]]}
 
 
-COMPOSERS = {name: compose_factor for name in ("pisa2025_by_gdp", "pisa2025_by_escs", "pisa2025_by_statehistory")}
+COMPOSERS = {name: compose_factor for name in ("pisa2025_by_gdp", "pisa2025_by_escs", "pisa2025_by_statehistory",
+                                              "pisa2025_by_escslink", "pisa2025_by_inclusion", "pisa2025_by_escsvar")}
 COMPUTED = ("abstract", "prior", "novelty", "methodology", "results", "group_table", "figure_note", "bayes", "table",
             "comparison", "limitations", "sources", "references")
 WRITTEN = ("background", "discussion")

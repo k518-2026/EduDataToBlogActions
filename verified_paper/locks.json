@@ -1,23 +1,44 @@
 {
   "pisa2025_by_gdp": {
     "verified_paper/data/pisa2025_by_gdp.json": "00a28a28f6f980993efce198542ca1293323156bceb2ea35bf352db3a022ae1f",
-    "verified_paper/sources.json": "2967bf22e70e07b31c96ec894106a9b7edc37f1d19071139e0fe3f226030d089",
-    "verified_paper/references.json": "d0dc94d3874fd72584a4adb0ad687aa4fd0ec85a046740b110945313f52b6acf",
+    "verified_paper/sources.json": "0dfdcd8beb738a89f2e8de87fca032ba8761cc67a046e97c08645f14f753e6ea",
+    "verified_paper/references.json": "abb7102a6222f1827f3ef4986db9fa3cc4ac0f10fd1a216720206aa29ee509c1",
     "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
     "data/source/worldbank/gdp_pcap_ppp_2024.json": "1f53c13303a5648fbbce9a0a015033d1ed31a996b530d89097b86519e8e34419"
   },
   "pisa2025_by_escs": {
     "verified_paper/data/pisa2025_by_escs.json": "97c57c9157c80304306e1ee18811822a23fae6881a18cb37683bd8e004c52318",
-    "verified_paper/sources.json": "2967bf22e70e07b31c96ec894106a9b7edc37f1d19071139e0fe3f226030d089",
-    "verified_paper/references.json": "d0dc94d3874fd72584a4adb0ad687aa4fd0ec85a046740b110945313f52b6acf",
+    "verified_paper/sources.json": "0dfdcd8beb738a89f2e8de87fca032ba8761cc67a046e97c08645f14f753e6ea",
+    "verified_paper/references.json": "abb7102a6222f1827f3ef4986db9fa3cc4ac0f10fd1a216720206aa29ee509c1",
     "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
     "data/source/pisa2025_escs/pisa2025_vol1_table_B1.2b_k68msa.xlsx": "ef9a6a1e36597f44124892831d9816bc21018bef948c43e76984e153fbd3ae1a"
   },
   "pisa2025_by_statehistory": {
     "verified_paper/data/pisa2025_by_statehistory.json": "df2e403877589c2839b0319419c68cf4a6742eb96dc103bfda420aaa18d4d698",
-    "verified_paper/sources.json": "2967bf22e70e07b31c96ec894106a9b7edc37f1d19071139e0fe3f226030d089",
-    "verified_paper/references.json": "d0dc94d3874fd72584a4adb0ad687aa4fd0ec85a046740b110945313f52b6acf",
+    "verified_paper/sources.json": "0dfdcd8beb738a89f2e8de87fca032ba8761cc67a046e97c08645f14f753e6ea",
+    "verified_paper/references.json": "abb7102a6222f1827f3ef4986db9fa3cc4ac0f10fd1a216720206aa29ee509c1",
     "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
     "data/source/statehist/BOP Extended State History Data.xlsx": "019e4ab22141b939a9c60466f1c51620a127fc8c8a83638c8da07bd928b269a7"
+  },
+  "pisa2025_by_escslink": {
+    "verified_paper/data/pisa2025_by_escslink.json": "9b4a6a7f8807788ac5f2561801b5ba7029baebeeaf8aa65a492b1002189f8c9f",
+    "verified_paper/sources.json": "0dfdcd8beb738a89f2e8de87fca032ba8761cc67a046e97c08645f14f753e6ea",
+    "verified_paper/references.json": "abb7102a6222f1827f3ef4986db9fa3cc4ac0f10fd1a216720206aa29ee509c1",
+    "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
+    "data/source/pisa2025_escs/pisa2025_vol1_table_B1.2b_k68msa.xlsx": "ef9a6a1e36597f44124892831d9816bc21018bef948c43e76984e153fbd3ae1a"
+  },
+  "pisa2025_by_inclusion": {
+    "verified_paper/data/pisa2025_by_inclusion.json": "a4dbb870a8c176e063cb0c1baaa434bf6f3491c20b9c51ecd90d8f58ec4f8474",
+    "verified_paper/sources.json": "0dfdcd8beb738a89f2e8de87fca032ba8761cc67a046e97c08645f14f753e6ea",
+    "verified_paper/references.json": "abb7102a6222f1827f3ef4986db9fa3cc4ac0f10fd1a216720206aa29ee509c1",
+    "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
+    "data/source/pisa2025_escs/pisa2025_vol1_table_B1.2b_k68msa.xlsx": "ef9a6a1e36597f44124892831d9816bc21018bef948c43e76984e153fbd3ae1a"
+  },
+  "pisa2025_by_escsvar": {
+    "verified_paper/data/pisa2025_by_escsvar.json": "e2df9c3b3477f3a010455b40265ff7ecfc4f4fbe6491f0067527304f31d1e022",
+    "verified_paper/sources.json": "0dfdcd8beb738a89f2e8de87fca032ba8761cc67a046e97c08645f14f753e6ea",
+    "verified_paper/references.json": "abb7102a6222f1827f3ef4986db9fa3cc4ac0f10fd1a216720206aa29ee509c1",
+    "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
+    "data/source/pisa2025_escs/pisa2025_vol1_table_B1.2b_k68msa.xlsx": "ef9a6a1e36597f44124892831d9816bc21018bef948c43e76984e153fbd3ae1a"
   }
 }

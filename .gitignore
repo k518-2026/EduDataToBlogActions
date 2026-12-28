@@ -48,3 +48,6 @@ output/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Generated paper / review PDFs (not published)
+verified_paper/pdf/
