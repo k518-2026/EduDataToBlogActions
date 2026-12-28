@@ -27,3 +27,21 @@ def test_mail_is_a_draft_with_all_sections_and_links():
     assert mail.startswith("[status draft]")
     assert '<a href="https://stat.link/files/73451bc5-en/mrq53f.xlsx">' in mail
     assert "本研究の新規性" in mail and "引用文献" in mail
+
+
+def test_subject_is_not_split_inside_ascii_words():
+    import io
+    from email import message_from_bytes
+    from email.generator import BytesGenerator
+    from email.header import decode_header, make_header
+
+    from mathhistory.post import build_message
+
+    title = "数学の平均得点が高い国や地域ほど、男女の差は小さいのか（PISA 2025）"
+    buffer = io.BytesIO()
+    BytesGenerator(buffer).flatten(build_message(post.subject_header(title), "x"), linesep="\r\n")
+    sent = buffer.getvalue()
+    assert max(len(line) for line in sent.split(b"\r\n")) <= 90
+    assert str(make_header(decode_header(message_from_bytes(sent)["Subject"]))) == title
+    words = [decode_header(w)[0][0].decode("utf-8") for w in post.subject_header(title).split(" ")]
+    assert any("PISA 2025" in w for w in words)

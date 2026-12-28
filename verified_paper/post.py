@@ -7,9 +7,11 @@
 承認済みで未投稿の論文がなければ、何も送らない。
 """
 import argparse
+import base64
 import html
 import json
 import os
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -48,6 +50,19 @@ def candidates(paths: list, ledger: list) -> tuple:
     return ready, stopped
 
 
+def subject_header(title: str) -> str:
+    """件名を、英数字の並びの途中で区切らずに符号化する。
+
+    WordPress は、英数字の途中で分かれた件名に空白を入れる（「PISA 2 025」になった実例がある）。
+    """
+    chunks = [""]
+    for atom in re.findall(r"[\x00-\x7f]+|[^\x00-\x7f]", title):
+        if chunks[-1] and len((chunks[-1] + atom).encode("utf-8")) > 45:
+            chunks.append("")
+        chunks[-1] += atom
+    return " ".join(f"=?utf-8?b?{base64.b64encode(c.encode('utf-8')).decode('ascii')}?=" for c in chunks)
+
+
 def build_mail(article: dict, status: str) -> str:
     parts = []
     for key, heading in ORDER:
@@ -82,7 +97,7 @@ def main() -> int:
     if args.dry_run:
         print(mail)
         return 0
-    send(article["title"], mail)
+    send(subject_header(article["title"]), mail)
     ledger.append({"date": datetime.now(gate.JST).strftime("%Y-%m-%d"), "status": status, "file": path.name,
                    "dataset_id": article["dataset_id"], "sha256": article["approval"]["sha256"]})
     LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
