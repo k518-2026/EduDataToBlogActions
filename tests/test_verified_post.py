@@ -49,3 +49,4 @@ def test_subject_is_not_split_inside_ascii_words():
     assert str(make_header(decode_header(message_from_bytes(sent)["Subject"]))) == title
     words = [decode_header(w)[0][0].decode("utf-8") for w in post.subject_header(title).split(" ")]
     assert any("PISA 2025" in w for w in words)
+    assert all(ord(a[-1]) > 127 and ord(b[0]) > 127 for a, b in zip(words, words[1:]))

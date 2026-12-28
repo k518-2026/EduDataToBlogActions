@@ -54,12 +54,13 @@ def candidates(paths: list, ledger: list) -> tuple:
 
 
 def subject_header(title: str) -> str:
-    """件名を、英数字の並びの途中で区切らずに符号化する。
+    """件名を、日本語の文字どうしの間だけで区切って符号化する。
 
-    WordPress は、英数字の途中で分かれた件名に空白を入れる（「PISA 2 025」になった実例がある）。
+    WordPress は、区切りの隣が英数字だと空白を入れる（「PISA 2 025」「（ PISA」になった実例がある）。
     """
     chunks = [""]
-    for atom in re.findall(r"[\x00-\x7f]+|[^\x00-\x7f]", title):
+    # 区切ってよいのは、日本語の文字と日本語の文字の間だけ
+    for atom in re.split(r"(?<=[^\x00-\x7f])(?=[^\x00-\x7f])", title):
         if chunks[-1] and len((chunks[-1] + atom).encode("utf-8")) > 45:
             chunks.append("")
         chunks[-1] += atom
