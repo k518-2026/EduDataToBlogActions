@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 
 from verified_paper.compose import COMPUTED
-from verified_paper.gate import sentences
+from verified_paper.gate import computed_hash, sentences
 
 HOST = os.environ.get("OLLAMA_HOST_URL", "http://192.168.128.62:11434")
 MODEL = os.environ.get("OLLAMA_REVIEW_MODEL", "gemma4:12b-it-qat")
@@ -59,7 +59,7 @@ def review(article: dict, asker=ask) -> tuple:
     by_sentence = {s: verdicts[i] for i, s in enumerate(items, 1)}
     if by_sentence[canary].get("supported") is not False:
         return None, [f"わざと混ぜた誤りを見抜けませんでした: {canary}"]
-    record = {"reviewer": f"ollama:{MODEL}",
+    record = {"reviewer": f"ollama:{MODEL}", "basis": computed_hash(article),
               "sentences": [{"sentence": s, "supported": by_sentence[s].get("supported") is True,
                              "reason": by_sentence[s].get("reason", "")} for s in real]}
     problems = [f"支えられない: {v['sentence']}（{v['reason']}）" for v in record["sentences"] if not v["supported"]]

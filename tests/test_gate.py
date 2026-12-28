@@ -13,7 +13,7 @@ ARTICLE = Path(__file__).parent.parent / "verified_paper" / "articles" / "001_pi
 @pytest.fixture()
 def good():
     article = json.loads(ARTICLE.read_text(encoding="utf-8"))
-    article["review"] = {"reviewer": "test-reviewer",
+    article["review"] = {"reviewer": "test-reviewer", "basis": gate.computed_hash(article),
                          "sentences": [{"sentence": s, "supported": True} for s in gate.sentences(article)]}
     article["approval"] = {"date": "2026-01-01", "sha256": gate.content_hash(article)}
     return article
@@ -43,6 +43,46 @@ def test_tampered_numbers_are_stopped(good, section, old, new):
 def test_unsupported_wording_is_stopped(good, sentence):
     good["sections"]["discussion"] += sentence
     assert gate.run(good)["4 文章の節"]
+
+
+def test_tampered_bayes_factor_is_stopped(good):
+    assert "BF10=" in good["sections"]["bayes"]
+    good["sections"]["bayes"] = good["sections"]["bayes"].replace("BF10=", "BF10=9", 1)
+    assert gate.run(good)["2 数字の節"]
+
+
+def test_wrong_bayes_calculation_is_stopped(good, monkeypatch):
+    original = gate.bayes_check
+    monkeypatch.setattr(gate, "bayes_check", lambda r, n: [(a * 1.01, b) for a, b in original(r, n)])
+    assert gate.run(good)["3 検算"]
+
+
+def test_review_of_old_numbers_is_stopped(good):
+    good["review"]["basis"] = "old"
+    assert gate.run(good)["5 独立した確認"]
+
+
+def test_hand_made_data_is_stopped(good, monkeypatch):
+    real = gate.load_catalog
+
+    def invented(dataset_id):
+        doc = real(dataset_id)
+        doc["data"][0]["数学得点"] += 1
+        return doc
+
+    monkeypatch.setattr(gate, "load_catalog", invented)
+    assert any("作り直した値と違います" in e for e in gate.run(good)["1 データ"])
+
+
+def test_changed_url_is_stopped(good):
+    good["sections"]["sources"] = good["sections"]["sources"].replace("68stqn", "xxxxxx")
+    assert gate.run(good)["2 数字の節"]
+
+
+def test_unofficial_source_is_stopped(monkeypatch):
+    monkeypatch.setattr(gate, "OFFICIAL_HOSTS", {"www.oecd.org"})
+    assert gate.check_origin("oecd_pisa2025_gender_gap")
+    assert gate.check_origin("some_hand_written_data")
 
 
 def test_extra_section_is_stopped(good):

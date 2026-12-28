@@ -51,7 +51,8 @@ def _num(v):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
-def main():
+def build():
+    """公表元の Excel から、カタログの中身を作る（書き込みはしない）。"""
     total = read_xlsx(SRC / "pisa2025_vol1_table_B1.2a_mrq53f.xlsx")["Table I.B1.2a.38"]
     g = read_xlsx(SRC / "pisa2025_vol1_table_B1.4_68stqn.xlsx")
     girls, boys, diff = g["Table I.B1.2c.29"], g["Table I.B1.2c.30"], g["Table I.B1.2c.31"]
@@ -122,8 +123,13 @@ def main():
         "sample_population_size": f"{len(rows)}の国・地域（OECDの公表による）",
         "data": rows,
     }
+    return doc
+
+
+def main():
+    doc = build()
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print("wrote", OUT, len(rows), "rows; skipped", skipped, "| sig", n_sig, "boys higher", n_boys)
+    print("wrote", OUT, len(doc["data"]), "rows")
 
 
 if __name__ == "__main__":

@@ -19,6 +19,19 @@ python -m verified_paper.gate check <article.json>     # 6層の結果を見る
 python -m verified_paper.gate approve <article.json>   # 利用者が読んでから
 ```
 
+## ベイズ分析
+
+- 相関係数のベイズファクター。事前分布は -1〜1 に引き伸ばした Beta(1/κ, 1/κ)。主分析は κ=1、頑健性は κ=1/3、1/2、1.5、2。
+- 計算は `bayes.py`（Hotelling の正確な分布）。検算は `gate.py`（Jeffreys の積分表示、標準ライブラリのみ）。
+- 2026-12-28 に JASP 同梱の R（BayesFactor 0.9.12.4.8 の correlationBF）とも比べ、2組×5つの κ の両側・片側が一致した（この比較は自動検査には入っていない）。
+- 旧 `src/analyzer.py` のベイズファクターは別の近似式で、値が違う（符号つきの差で 5.91、今回は 8.90）。使わない。
+
+## データの出どころ
+
+- 取得元の URL は `sources.json`。論文の「データの取得元」の節はここから作る。
+- 公表元の原本からプログラムで作り直せないデータ、公式サイトでない URL のデータは、第1層で止まる。
+- 新しいデータを足すときは、作り直す関数を `gate.py` の `BUILDERS` に登録する。
+
 ## できないこと
 
 - 公表元の表そのものの誤りや、データの作り方の誤りは、指紋では分からない（作り直しの検査は `tests/test_catalog_from_source.py`）。

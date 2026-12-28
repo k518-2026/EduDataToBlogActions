@@ -14,15 +14,23 @@
 """
 import hashlib
 import json
+import math
 import re
 import statistics
 import sys
+from urllib.parse import urlparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from verified_paper.compose import CATALOG, COMPOSERS, COMPUTED, ROOT, WRITTEN, load_catalog
+from verified_paper.bayes import KAPPAS
+from tools import build_pisa2025_gender_catalog
+from verified_paper.compose import CATALOG, COMPOSERS, COMPUTED, ROOT, SOURCES, WRITTEN, load_catalog, load_sources
 
 LOCKS = Path(__file__).with_name("locks.json")
+# 公表元の原本から作り直す関数。ここに無いデータは使えない。
+BUILDERS = {"oecd_pisa2025_gender_gap": build_pisa2025_gender_catalog.build}
+# 取得元として認める公式サイト
+OFFICIAL_HOSTS = {"www.oecd.org", "stat.link"}
 JST = timezone(timedelta(hours=9))
 NUMBER = re.compile(r"[0-9０-９]|[%％]|[一二三四五六七八九十百千万]+(?=割|倍|分の|点|人|か国|年|位|番)")
 FORBIDDEN = {
@@ -47,6 +55,35 @@ def content_hash(article: dict) -> str:
     return sha(json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8"))
 
 
+def computed_hash(article: dict) -> str:
+    """確認役が根拠にした、数字の節の指紋。"""
+    body = {k: article["sections"].get(k) for k in COMPUTED}
+    return sha(json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+
+
+def _simpson(values: list, step: float) -> float:
+    return step / 3 * (values[0] + values[-1] + 4 * sum(values[1:-1:2]) + 2 * sum(values[2:-1:2]))
+
+
+def bayes_check(r: float, n: int) -> list:
+    """κごとの (BF10, BF-0)。bayes.py とは別の式（Jeffreys の積分表示）を、標準ライブラリだけで数値積分する。"""
+    cosh = [math.cosh(3.0 * i / 600) for i in range(601)]
+
+    def inner(x):
+        return _simpson([(c - x) ** (1 - n) for c in cosh], 3.0 / 600)
+
+    base, half = inner(0.0), 1000
+    rhos = [i / half for i in range(-half, half + 1)]
+    ratio = [0.0 if abs(p) == 1 else (1 - p * p) ** ((n - 1) / 2) * inner(p * r) / base for p in rhos]
+    out = []
+    for kappa in KAPPAS:
+        a = 1 / kappa
+        norm = math.exp((2 * a - 1) * math.log(2) + 2 * math.lgamma(a) - math.lgamma(2 * a))
+        f = [0.0 if abs(p) == 1 else v * (1 - p * p) ** (a - 1) / norm for p, v in zip(rhos, ratio)]
+        out.append((_simpson(f, 1 / half), 2 * _simpson(f[:half + 1], 1 / half)))
+    return out
+
+
 def sentences(article: dict) -> list:
     out = []
     for name in WRITTEN:
@@ -66,6 +103,22 @@ def check_data(article: dict) -> list:
         path = ROOT / name
         if not path.exists() or file_sha(path) != expected:
             errors.append(f"記録した指紋と違います: {name}")
+    missing = [f["path"] for f in load_sources(dataset)["files"] if f["path"] not in locks[dataset]]
+    errors += [f"指紋を記録していない原本があります: {m}" for m in missing]
+    return errors + check_origin(dataset)
+
+
+def check_origin(dataset: str) -> list:
+    """数値が公式の原本から作られたものか。手で作った値や、取得元の分からない値を止める。"""
+    if dataset not in BUILDERS:
+        return ["公表元の原本から作り直せないデータは使えません"]
+    errors = []
+    source = load_sources(dataset)
+    for url in [source["report_url"]] + [f["url"] for f in source["files"]]:
+        if urlparse(url).scheme != "https" or urlparse(url).hostname not in OFFICIAL_HOSTS:
+            errors.append(f"公式サイトではない取得元です: {url}")
+    if BUILDERS[dataset]()["data"] != load_catalog(dataset)["data"]:
+        errors.append("カタログの値が、原本から作り直した値と違います")
     return errors
 
 
@@ -95,6 +148,10 @@ def check_recompute(article: dict) -> list:
         "r_abs": statistics.correlation([r["数学得点"] for r in rows], [abs(g) for g in pub]),
     }
     errors += [f"検算と合いません: {k} {key[k]} / {v}" for k, v in other.items() if abs(key[k] - v) > 1e-9]
+    for name, r in (("signed", other["r"]), ("abs", other["r_abs"])):
+        pairs = zip(key[f"bayes_{name}"], bayes_check(r, len(rows)))
+        if any(not math.isclose(x, y, rel_tol=1e-4) for mine, theirs in pairs for x, y in zip(mine, theirs)):
+            errors.append(f"ベイズファクターが検算と合いません: {name}")
     return errors
 
 
@@ -118,6 +175,8 @@ def check_review(article: dict) -> list:
     review = article.get("review") or {}
     if not review.get("reviewer") or review.get("reviewer") == article.get("writer"):
         return ["書き手とは別の確認役の記録がありません"]
+    if review.get("basis") != computed_hash(article):
+        return ["確認のあとで数字の節が変わっています。確認をやり直してください"]
     verdicts = {v["sentence"]: v.get("supported") for v in review.get("sentences", [])}
     return [f"確認されていないか、支えられないと判定された文: {s}" for s in sentences(article) if verdicts.get(s) is not True]
 
@@ -147,8 +206,7 @@ def main(command: str, target: str) -> int:
         if doc.get("verification", {}).get("status") != "verified":
             print("検証済みでないデータは指紋を記録しません")
             return 1
-        sources = {"oecd_pisa2025_gender_gap": sorted((ROOT / "data" / "source").glob("pisa2025_*.xlsx"))}
-        files = [CATALOG / f"{target}.json"] + sources[target]
+        files = [CATALOG / f"{target}.json", SOURCES] + [ROOT / f["path"] for f in load_sources(target)["files"]]
         locks = json.loads(LOCKS.read_text(encoding="utf-8")) if LOCKS.exists() else {}
         locks[target] = {f.relative_to(ROOT).as_posix(): file_sha(f) for f in files}
         LOCKS.write_text(json.dumps(locks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

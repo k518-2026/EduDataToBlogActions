@@ -1,6 +1,7 @@
 {
   "oecd_pisa2025_gender_gap": {
     "data/catalog/oecd_pisa2025_gender_gap.json": "f9790251d88b12229d950723ce4192ab3c45a8cdd7435b97fd7b77b244d1d77a",
+    "verified_paper/sources.json": "620164085db0504cbf8128ca4fb182b91d339b7bced5db00252410f8515af07d",
     "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
     "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx": "7b0641d2dd791daef27ca1616c2f997a8262b685c622f112d9a2e28a878b05a3"
   }
