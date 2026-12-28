@@ -31,6 +31,9 @@ FIGURE = re.compile(r"^\[図: ([a-z0-9-]+) \| (.+)\]$")
 SECTIONS = ("## 概要", "## 数学の内容", "## 歴史に与えた影響", "## 次にどんな数学の基礎になったか")
 LEDGER = HERE / "posted.json"
 LINKS = HERE / "links.json"
+# 肖像・写真。ウィキメディア・コモンズでパブリックドメインか CC0 と確認したものだけを載せる。
+PORTRAITS = HERE / "portraits.json"
+FREE = ("パブリックドメイン", "CC0")
 CAPTION = "イメージ画像（AIで作成。実際の史料や人物ではありません）"
 JST = timezone(timedelta(hours=9))
 ERAS = ("古代", "中世", "近世", "近代・現代")
@@ -87,6 +90,16 @@ def check(articles: list[dict]) -> list[str]:
     for a in articles:
         if not links.get(a.get("id"), {}).get("url", "").startswith(("http://", "https://")):
             problems.append(f"{a['file']}: 参考リンクがない")
+    ids = {a.get("id") for a in articles}
+    for ident, p in load_portraits().items():
+        if ident not in ids:
+            problems.append(f"portraits.json: 記事がない {ident}")
+        if p.get("license") not in FREE or not p.get("caption"):
+            problems.append(f"portraits.json: 利用条件か説明がない {ident}")
+        if not re.match(r"https://(upload|thumb)\.wikimedia\.org/", p.get("url", "")) or not p.get(
+            "page", ""
+        ).startswith("https://commons.wikimedia.org/wiki/File:"):
+            problems.append(f"portraits.json: URL がコモンズでない {ident}")
     return problems
 
 
@@ -110,6 +123,10 @@ def pick(candidates: list[dict], rng: random.Random) -> dict:
 
 def load_links() -> dict:
     return json.loads(LINKS.read_text(encoding="utf-8"))
+
+
+def load_portraits() -> dict:
+    return json.loads(PORTRAITS.read_text(encoding="utf-8"))
 
 
 def image_path(article: dict) -> Path | None:
@@ -143,6 +160,14 @@ def build_mail(article: dict, status: str) -> str:
     if image_path(article):
         parts += [img(image_path(article), f"{article['topic']}のイメージ画像"), f"<p>{CAPTION}</p>"]
     parts.append(f"<p>時代：{article['era']}　地域：{article['region']}</p>")
+    portrait = load_portraits().get(article["id"])
+    if portrait:
+        parts += [
+            f'<p><img src="{html.escape(portrait["url"])}" alt="{html.escape(portrait["caption"])}" '
+            f'style="max-width:320px;width:100%;height:auto"></p>',
+            f'<p>{html.escape(portrait["caption"], quote=False)}<br>画像：<a href="{html.escape(portrait["page"])}">'
+            f'ウィキメディア・コモンズ</a>（{portrait["license"]}）</p>',
+        ]
     for block in blocks(article["body"]):
         figure = FIGURE.match(block)
         if figure:

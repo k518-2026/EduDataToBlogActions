@@ -35,7 +35,8 @@ class PostTest(unittest.TestCase):
     def test_mail(self):
         mail = post.build_mail(self.articles[0], "draft")
         self.assertTrue(mail.startswith("[status draft]\n[category 数学史]"))
-        self.assertEqual(mail.count("<a href="), 1)
+        links = 1 + (self.articles[0]["id"] in post.load_portraits())
+        self.assertEqual(mail.count("<a href="), links)
 
     def test_every_article_has_a_prompt(self):
         prompts = json.loads((post.HERE / "prompts.json").read_text(encoding="utf-8"))
@@ -46,7 +47,12 @@ class PostTest(unittest.TestCase):
             images = post.used_images(article)
             mail = post.build_mail(article, "draft")
             self.assertNotIn("cid:", mail)
-            self.assertEqual(re.findall(r'<img src="([^"]+)"', mail),
+            portrait = post.load_portraits().get(article["id"])
+            found = re.findall(r'<img src="([^"]+)"', mail)
+            if portrait:
+                self.assertIn(portrait["url"], found)
+                found.remove(portrait["url"])
+            self.assertEqual(found,
                              [post.RAW + p.relative_to(post.HERE).as_posix() for p in images])
             self.assertTrue(all(p.is_file() for p in images))
 

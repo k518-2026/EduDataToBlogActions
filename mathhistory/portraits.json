@@ -1,0 +1,122 @@
+{
+  "archimedes": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Domenico-Fetti_Archimedes_1620.jpg/500px-Domenico-Fetti_Archimedes_1620.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Domenico-Fetti_Archimedes_1620.jpg",
+    "license": "パブリックドメイン",
+    "caption": "アルキメデス（後世の想像図。ドメニコ・フェッティ画、1620年ごろ）"
+  },
+  "eratosthenes": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Portrait_of_Eratosthenes.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Eratosthenes.png",
+    "license": "パブリックドメイン",
+    "caption": "エラトステネス（後世の想像図。版画）"
+  },
+  "euclid-elements": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Italian_-_Euclid_-_Google_Art_Project.jpg/500px-Italian_-_Euclid_-_Google_Art_Project.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Italian_-_Euclid_-_Google_Art_Project.jpg",
+    "license": "パブリックドメイン",
+    "caption": "ユークリッド（後世の想像図。フセペ・デ・リベーラ画、1630年ごろ）"
+  },
+  "khwarizmi": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Madrid_-_Ciudad_Universitaria%2C_Monumento_a_Muhammad_al-Juarismi_%28cropped%29.jpg/500px-Madrid_-_Ciudad_Universitaria%2C_Monumento_a_Muhammad_al-Juarismi_%28cropped%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Madrid_-_Ciudad_Universitaria,_Monumento_a_Muhammad_al-Juarismi_(cropped).jpg",
+    "license": "CC0",
+    "caption": "フワーリズミー（現代に作られた記念像。顔は想像です。写真：Zarateman）"
+  },
+  "napier": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/John_Napier_of_Merchiston%2C_1616.jpg/500px-John_Napier_of_Merchiston%2C_1616.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:John_Napier_of_Merchiston,_1616.jpg",
+    "license": "パブリックドメイン",
+    "caption": "ジョン・ネイピア（1616年の肖像画）"
+  },
+  "cardano": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Gerolamo_Cardano_%28colour%29.jpg/500px-Gerolamo_Cardano_%28colour%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Gerolamo_Cardano_(colour).jpg",
+    "license": "パブリックドメイン",
+    "caption": "ジェロラモ・カルダーノ（肖像画）"
+  },
+  "descartes": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg/500px-Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Frans_Hals_-_Portret_van_Ren%C3%A9_Descartes.jpg",
+    "license": "パブリックドメイン",
+    "caption": "ルネ・デカルト（フランス・ハルスの作品にもとづく肖像画）"
+  },
+  "fermat": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Pierre_de_Fermat.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pierre_de_Fermat.jpg",
+    "license": "パブリックドメイン",
+    "caption": "ピエール・ド・フェルマー（肖像画）"
+  },
+  "pascal": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Blaise_Pascal_Versailles%2C_circa_1690.JPG/500px-Blaise_Pascal_Versailles%2C_circa_1690.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Blaise_Pascal_Versailles,_circa_1690.JPG",
+    "license": "パブリックドメイン",
+    "caption": "ブレーズ・パスカル（死後の1690年ごろに描かれた肖像画）"
+  },
+  "leibniz": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_%28ca._1695%29.jpg/500px-Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_%28ca._1695%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Christoph_Bernhard_Francke_-_Bildnis_des_Philosophen_Leibniz_(ca._1695).jpg",
+    "license": "パブリックドメイン",
+    "caption": "ゴットフリート・ライプニッツ（フランケ画、1695年ごろ）"
+  },
+  "euler": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Leonhard_Euler_-_Jakob_Emanuel_Handmann_%28Kunstmuseum_Basel%29.jpg/500px-Leonhard_Euler_-_Jakob_Emanuel_Handmann_%28Kunstmuseum_Basel%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Leonhard_Euler_-_Jakob_Emanuel_Handmann_(Kunstmuseum_Basel).jpg",
+    "license": "パブリックドメイン",
+    "caption": "レオンハルト・オイラー（ハントマン画、1753年）"
+  },
+  "gauss": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Carl_Friedrich_Gauss_1840_by_Jensen.jpg/500px-Carl_Friedrich_Gauss_1840_by_Jensen.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Carl_Friedrich_Gauss_1840_by_Jensen.jpg",
+    "license": "パブリックドメイン",
+    "caption": "カール・フリードリヒ・ガウス（イェンセン画、1840年）"
+  },
+  "galois": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Evariste_galois.jpg/500px-Evariste_galois.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Evariste_galois.jpg",
+    "license": "パブリックドメイン",
+    "caption": "エヴァリスト・ガロア（素描）"
+  },
+  "cantor": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Georg_Cantor_%28Portr%C3%A4t%29.jpg/500px-Georg_Cantor_%28Portr%C3%A4t%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Georg_Cantor_(Portr%C3%A4t).jpg",
+    "license": "パブリックドメイン",
+    "caption": "ゲオルク・カントール（写真、1910年ごろ）"
+  },
+  "noether": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Emmy_Noether_%283x4_cropped%29.jpg/500px-Emmy_Noether_%283x4_cropped%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Emmy_Noether_(3x4_cropped).jpg",
+    "license": "パブリックドメイン",
+    "caption": "エミー・ネーター（写真、1900年ごろ）"
+  },
+  "ramanujan": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Srinivasa_Ramanujan_-_OPC_-_1.jpg/500px-Srinivasa_Ramanujan_-_OPC_-_1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Srinivasa_Ramanujan_-_OPC_-_1.jpg",
+    "license": "パブリックドメイン",
+    "caption": "シュリニヴァーサ・ラマヌジャン（写真）"
+  },
+  "kikuchi-dairoku": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Kikuchi_Dairoku.jpg/500px-Kikuchi_Dairoku.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Kikuchi_Dairoku.jpg",
+    "license": "パブリックドメイン",
+    "caption": "菊池大麓（写真）"
+  },
+  "takagi-teiji": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Teiji_Takagi_photographed_by_Shigeru_Tamura.jpg/500px-Teiji_Takagi_photographed_by_Shigeru_Tamura.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Teiji_Takagi_photographed_by_Shigeru_Tamura.jpg",
+    "license": "パブリックドメイン",
+    "caption": "高木貞治（写真：田村茂、1953年）"
+  },
+  "seki-takakazu": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Seki.jpeg/500px-Seki.jpeg",
+    "page": "https://commons.wikimedia.org/wiki/File:Seki.jpeg",
+    "license": "パブリックドメイン",
+    "caption": "関孝和（後世に描かれた肖像画。実際の顔かは分かりません）"
+  },
+  "ino-tadataka": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Ino_Tadataka_%28cropped%29.jpg/500px-Ino_Tadataka_%28cropped%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Ino_Tadataka_(cropped).jpg",
+    "license": "パブリックドメイン",
+    "caption": "伊能忠敬（肖像画、青木勝次郎画）"
+  }
+}
