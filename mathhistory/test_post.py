@@ -53,7 +53,7 @@ class PostTest(unittest.TestCase):
                 self.assertIn(portrait["url"], found)
                 found.remove(portrait["url"])
             self.assertEqual(found,
-                             [post.RAW + p.relative_to(post.HERE).as_posix() for p in images])
+                             [post.RAW + p.relative_to(post.HERE).as_posix() + "?v=1" for p in images])
             self.assertTrue(all(p.is_file() for p in images))
 
     def test_every_figure_is_used(self):

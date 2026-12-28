@@ -151,7 +151,8 @@ def used_images(article: dict) -> list[Path]:
 
 
 def img(path: Path, alt: str) -> str:
-    src = RAW + path.relative_to(HERE).as_posix()
+    # 問い合わせ文字列を付けると WordPress の画像中継を通らない（中継は取得に失敗することがある）。
+    src = RAW + path.relative_to(HERE).as_posix() + "?v=1"
     return f'<p><img src="{src}" alt="{html.escape(alt)}" style="max-width:100%;height:auto"></p>'
 
 
