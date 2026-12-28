@@ -94,5 +94,9 @@
         "reason": "「かもしれない」を用いた控えめな提案。"
       }
     ]
+  },
+  "approval": {
+    "date": "2026-12-28",
+    "sha256": "66cece009a83e2cfd95e073b61cd6b84de37ecb4cfe1fe7bc0c64719b86beb41"
   }
 }
