@@ -14,6 +14,10 @@ on:
         type: boolean
         required: false
         default: true
+      test_id:
+        description: '表示テスト: この id の記事を下書きで送る（台帳に記録しない）'
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -44,8 +48,11 @@ jobs:
           WP_POST_EMAIL: ${{ secrets.WP_POST_EMAIL }}
           POST_STATUS: ${{ vars.MATH_POST_STATUS || 'draft' }}
           DRY_RUN: ${{ inputs.dry_run }}
+          TEST_ID: ${{ inputs.test_id }}
         run: |
-          if [ "$DRY_RUN" = "true" ]; then
+          if [ -n "$TEST_ID" ]; then
+            python mathhistory/post.py --test "$TEST_ID"
+          elif [ "$DRY_RUN" = "true" ]; then
             python mathhistory/post.py --dry-run
           else
             python mathhistory/post.py

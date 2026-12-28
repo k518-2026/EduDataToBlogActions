@@ -203,6 +203,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--test", metavar="ID", help="指定の記事を下書きで送る（表示確認用。台帳に記録しない）")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -215,6 +216,23 @@ def main() -> int:
     candidates = remaining(articles, ledger)
     print(f"記事 {len(articles)} 本、投稿済み {len(ledger)} 本、残り {len(candidates)} 本")
     if args.check:
+        return 0
+
+    if args.test:
+        found = [a for a in articles if a["id"] == args.test]
+        if not found:
+            print(f"::error::記事がありません: {args.test}")
+            return 1
+        article = found[0]
+        title = "【表示テスト】" + article["title"]
+        mail = build_mail(article, "draft")
+        if args.dry_run:
+            print(title)
+            print(mail)
+            return 0
+        images = attachments(article)
+        send(title, mail, images)
+        print(f"下書きで送信しました（台帳には記録しない）: {title}、画像 {len(images)} 枚")
         return 0
 
     today = datetime.now(JST).strftime("%Y-%m-%d")
