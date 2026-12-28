@@ -4,6 +4,7 @@
 型を増やすときは、compose_<型>() を足して COMPOSERS に登録する。
 """
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -92,6 +93,36 @@ def _bayes_text(label: str, r: float, n: int) -> str:
     )
 
 
+def _ci(r: float, n: int) -> tuple:
+    """相関係数の95%信頼区間（フィッシャーの z 変換）。"""
+    z, half = math.atanh(r), 1.96 / (n - 3) ** 0.5
+    return math.tanh(z - half), math.tanh(z + half)
+
+
+def _table(n: int, pairs: list) -> str:
+    """頻度論とベイズの比較表。pairs は (見出し, r, p)。行は「|」で区切る。"""
+    columns = []
+    for _, r, p in pairs:
+        low, high = _ci(r, n)
+        main = analyze(r, n, MAIN)
+        tens = [a["bf10"] for _, a in robustness(r, n)]
+        columns.append([
+            _d(r), f"[{_d(low)}, {_d(high)}]", _p(p), "有意" if p < 0.05 else "有意でない",
+            _d(main["median"]), f"[{_d(main['low'])}, {_d(main['high'])}]", _bf(main["bf10"]),
+            _evidence(main["bf10"]), f"{_bf(min(tens))}～{_bf(max(tens))}",
+        ])
+    heads = ["頻度論：相関係数 r", "頻度論：95%信頼区間", "頻度論：p値", "頻度論：判定（5%水準）",
+             "ベイズ：ρの事後中央値", "ベイズ：95%信用区間", "ベイズ：BF10（κ=1）", "ベイズ：解釈",
+             "ベイズ：BF10の範囲（κ=1/3～2）"]
+    lines = ["項目|" + "|".join(label for label, _, _ in pairs)]
+    lines += [head + "|" + "|".join(column[i] for column in columns) for i, head in enumerate(heads)]
+    for label, r, p in pairs:
+        significant = "有意だった" if p < 0.05 else "有意でなかった"
+        lines.append(f"{label}：頻度論では{significant}。ベイズでは{_evidence(analyze(r, n, MAIN)['bf10'])}だった。")
+    lines.append("p値とBF10は答えている問いが違うので、数の大きさを直接は比べられない。")
+    return "\n".join(lines)
+
+
 def compose_gap(doc: dict) -> dict:
     """男女得点差の型。返り値は、節の本文と、別の方法で検算するための主要な値。"""
     df = pd.DataFrame(doc["data"])
@@ -104,8 +135,7 @@ def compose_gap(doc: dict) -> dict:
     boys_clear = int((clear & (gap > 0)).sum())
     girls_clear = int((clear & (gap < 0)).sum())
     r, p = stats.pearsonr(score, gap)
-    z, half = 0.5 * __import__("math").log((1 + r) / (1 - r)), 1.96 / (n - 3) ** 0.5
-    low, high = (__import__("math").tanh(z - half), __import__("math").tanh(z + half))
+    low, high = _ci(r, n)
     r_abs, p_abs = stats.pearsonr(score, gap.abs())
     rho, rho_abs = stats.spearmanr(score, gap)[0], stats.spearmanr(score, gap.abs())[0]
     ordered = df.sort_values("男女得点差", ascending=False)
@@ -165,6 +195,12 @@ def compose_gap(doc: dict) -> dict:
     sections["comparison"] = prior.comparison_text(subject, {"boys": boys, "girls": girls, "r": r, "r_abs": r_abs}, gap, cross)
     sections["references"] = prior.reference_list(subject)
     sections["novelty"] = prior.novelty_text(subject, n, r_abs, analyze(r_abs, n)["bf10"])
+    sections["table"] = _table(n, [("男女差（男子－女子）", r, p), ("差の大きさ（絶対値）", r_abs, p_abs)])
+    sections["figure_note"] = (
+        f"図　{subject}の平均得点と男女得点差の散布図。点は国・地域（n={n}、{doc['source_name']} の公表値）。"
+        "Aは男子－女子の値、Bは差の大きさ（絶対値）。帯は回帰直線の95%信用区間で、切片・傾き・誤差に情報のない事前分布を置いた計算である"
+        "（本文の相関係数の事前分布とは別）。"
+    )
     sections["abstract"] = (
         f"{doc['source_name']} の{n}の国・地域の公表値を使い、{subject}の男女得点差と平均得点の関係を調べた。"
         f"男子の得点が高い国・地域は{boys}、女子が高い国・地域は{girls}だった。"
@@ -183,5 +219,5 @@ def compose_gap(doc: dict) -> dict:
 
 COMPOSERS = {name: compose_gap for name in ("oecd_pisa2025_gender_gap", "oecd_pisa2025_gender_gap_reading",
                                           "oecd_pisa2025_gender_gap_science")}
-COMPUTED = ("abstract", "prior", "novelty", "methodology", "results", "bayes", "comparison", "limitations", "sources", "references")
+COMPUTED = ("abstract", "prior", "novelty", "table", "figure_note", "methodology", "results", "bayes", "comparison", "limitations", "sources", "references")
 WRITTEN = ("background", "discussion")

@@ -14,6 +14,10 @@ on:
         type: boolean
         required: false
         default: true
+      preview:
+        description: 'Send one paper (file name) as a draft for checking, before approval'
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -47,15 +51,18 @@ jobs:
           WP_POST_EMAIL: ${{ secrets.WP_POST_EMAIL }}
           POST_STATUS: ${{ vars.PAPER_POST_STATUS || 'draft' }}
           DRY_RUN: ${{ inputs.dry_run }}
+          PREVIEW: ${{ inputs.preview }}
         run: |
-          if [ "$DRY_RUN" = "true" ]; then
+          if [ -n "$PREVIEW" ]; then
+            python -m verified_paper.post --preview "$PREVIEW"
+          elif [ "$DRY_RUN" = "true" ]; then
             python -m verified_paper.post --dry-run
           else
             python -m verified_paper.post
           fi
 
       - name: Record the posted paper
-        if: inputs.dry_run != true
+        if: inputs.dry_run != true && inputs.preview == ''
         run: |
           if [ -z "$(git status --porcelain verified_paper/posted.json)" ]; then
             echo "No changes."

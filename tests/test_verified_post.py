@@ -16,17 +16,21 @@ def test_approved_article_is_sent_once(monkeypatch):
     monkeypatch.setattr(gate, "run", lambda article: {})
     ready, _ = post.candidates(_paths(), [])
     first = ready[0][1]
-    again, _ = post.candidates(_paths(), [{"dataset_id": first["dataset_id"]}])
+    again, _ = post.candidates(_paths(), [{"dataset_id": first["dataset_id"], "status": "publish", "sha256": "x"}])
     assert first["dataset_id"] not in [a["dataset_id"] for _, a in again]
 
 
 def test_mail_is_a_draft_with_all_sections_and_links():
-    article = {"sections": {key: "本文" for key, _ in post.ORDER}}
+    article = {"sections": {key: "本文" for key, _ in post.ORDER}, "figure": {"file": "figures/a.png"}}
+    article["sections"]["figure_note"] = "図の説明"
+    article["sections"]["table"] = "項目|A\nr|.31\n注"
     article["sections"]["sources"] = "データ: https://stat.link/files/73451bc5-en/mrq53f.xlsx"
     mail = post.build_mail(article, "draft")
     assert mail.startswith("[status draft]")
     assert '<a href="https://stat.link/files/73451bc5-en/mrq53f.xlsx">' in mail
     assert "本研究の新規性" in mail and "引用文献" in mail
+    assert "<table" in mail and "<td" in mail and "figures/a.png" in mail
+    assert mail.index("<h2>結果</h2>") < mail.index("<img") < mail.index("<h2>ベイズ統計の結果</h2>")
 
 
 def test_subject_is_not_split_inside_ascii_words():

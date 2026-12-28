@@ -105,6 +105,15 @@ def test_too_few_prior_studies_are_stopped(monkeypatch):
     assert any("先行研究が足りません" in e for e in gate.check_references("数学"))
 
 
+def test_replaced_figure_or_edited_table_is_stopped(good):
+    good["figure"]["sha256"] = "0"
+    assert gate.run(good)["2 数字の節"]
+    good["figure"] = None
+    assert "図がありません" in gate.run(good)["2 数字の節"]
+    good["sections"]["table"] = good["sections"]["table"].replace("有意でない", "有意")
+    assert any("table" in e for e in gate.run(good)["2 数字の節"])
+
+
 def test_extra_section_is_stopped(good):
     good["sections"]["blog_summary"] = "検査を受けていない文。"
     assert gate.run(good)["2 数字の節"]

@@ -24,6 +24,7 @@ from urllib.request import Request, urlopen
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from verified_paper import figure
 from verified_paper.bayes import KAPPAS
 from tools import build_pisa2025_gender_catalog
 from verified_paper import prior
@@ -55,7 +56,7 @@ def file_sha(path: Path) -> str:
 
 
 def content_hash(article: dict) -> str:
-    body = {k: article.get(k) for k in ("dataset_id", "title", "sections", "review")}
+    body = {k: article.get(k) for k in ("dataset_id", "title", "sections", "review", "figure")}
     return sha(json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8"))
 
 
@@ -151,8 +152,10 @@ def check_references(subject: str) -> list:
 
 
 def check_computed(article: dict) -> list:
-    expected = COMPOSERS[article["dataset_id"]](load_catalog(article["dataset_id"]))["sections"]
+    doc = load_catalog(article["dataset_id"])
+    expected = COMPOSERS[article["dataset_id"]](doc)["sections"]
     errors = [f"データから作った文と違います: {n}" for n in COMPUTED if article["sections"].get(n) != expected[n]]
+    errors += figure.check(article.get("figure"), doc)
     extra = set(article["sections"]) - set(COMPUTED) - set(WRITTEN)
     if extra:
         errors.append(f"決めていない節があります（検査を受けない文は載せられません）: {sorted(extra)}")
@@ -285,7 +288,9 @@ def main(command: str, target: str) -> int:
     path = Path(target)
     article = json.loads(path.read_text(encoding="utf-8"))
     if command == "build":
-        article["sections"].update(COMPOSERS[article["dataset_id"]](load_catalog(article["dataset_id"]))["sections"])
+        doc = load_catalog(article["dataset_id"])
+        article["sections"].update(COMPOSERS[article["dataset_id"]](doc)["sections"])
+        article["figure"] = figure.build(article["dataset_id"], doc)
     elif command == "approve":
         errors = [e for name, check in LAYERS[:-1] for e in check(article)]
         if errors:

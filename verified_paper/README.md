@@ -26,10 +26,18 @@ python -m verified_paper.gate approve <article.json>   # 利用者が読んで�
 - `python -m verified_paper.gate verify-refs x` で、海外は Crossref の記録、日本は公開ページと照合する（通信が必要。自動実行には入っていない）。
 - 「本研究の新規性」の節はプログラムが作る。引いた文献と比べた範囲の新しさであり、ほかに研究がないことは確認していない。
 
+## 図と比較表
+
+- 散布図（回帰直線と95%信用区間の帯、男女差と差の大きさの2枚組）は `figure.py` が作り `figures/` に置く。
+  帯は情報のない事前分布を置いた回帰の計算で、相関係数の事前分布とは別（図の説明にも書く）。
+- 図は `gate build` で作り直す。データと合わない図、記録と違うファイルは第2層で止まる。
+- 頻度論とベイズの比較表は `table` の節（数字の節）。
+
 ## 投稿
 
 ```
 python -m verified_paper.post --dry-run   # 次に送る論文を表示するだけ
+python -m verified_paper.post --preview 001_pisa2025_gender_gap.json   # 承認前の確認用。必ず下書き、台帳に記録しない
 python -m verified_paper.post             # 承認済みで未投稿の1本を送り、posted.json に記録
 ```
 
@@ -55,4 +63,4 @@ GitHub では `.github/workflows/verified_paper.yml` を手で実行する（dry
 - 「何と何を比べるか」という問いの立て方の誤りは、機械では止まらない。最初の見本では、
   男女差の符号つきの値の相関を「差の大きさ」の話にしかけて、人（作成者）が直した。
 - 文章の節の確認役も言語モデルで、見落とす。最後は人が読む。
-- 型は「国・地域の得点差」の1つだけ。図は、まだ入れていない。
+- 型は「国・地域の得点差」の1つだけ。
