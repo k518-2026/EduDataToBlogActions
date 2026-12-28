@@ -15,6 +15,8 @@ import random
 import re
 import smtplib
 import sys
+import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -23,10 +25,10 @@ HERE = Path(__file__).resolve().parent
 ARTICLES = HERE / "articles"
 IMAGES = HERE / "images"
 FIGURES = HERE / "figures"
-# 画像はメールに添付せず、この公開リポジトリを配信する jsDelivr の URL で読み込む。
-# （GitHub の raw の URL は、WordPress の画像中継が取得に失敗することがある。）
+# 画像はメールに添付せず、この公開リポジトリを配信する statically の URL で読み込む。
+# （jsDelivr や GitHub の raw の URL は、WordPress の画像中継が取得に失敗しやすい。）
 # 添付すると WordPress.com が 840x840 に切り抜いて、図が欠けるため。
-RAW = "https://cdn.jsdelivr.net/gh/k518-2026/EduDataToBlogActions@main/mathhistory/"
+RAW = "https://cdn.statically.io/gh/k518-2026/EduDataToBlogActions/main/mathhistory/"
 FIGURE = re.compile(r"^\[図: ([a-z0-9-]+) \| (.+)\]$")
 SECTIONS = ("## 概要", "## 数学の内容", "## 歴史に与えた影響", "## 次にどんな数学の基礎になったか")
 LEDGER = HERE / "posted.json"
@@ -151,9 +153,42 @@ def used_images(article: dict) -> list[Path]:
 
 
 def img(path: Path, alt: str) -> str:
-    # 問い合わせ文字列を付けると WordPress の画像中継を通らない（中継は取得に失敗することがある）。
-    src = RAW + path.relative_to(HERE).as_posix() + "?v=1"
+    src = RAW + path.relative_to(HERE).as_posix()
     return f'<p><img src="{src}" alt="{html.escape(alt)}" style="max-width:100%;height:auto"></p>'
+
+
+def proxied(url: str) -> str:
+    """WordPress.com が画像を読み込むときの URL（画像中継 i0.wp.com 経由）。"""
+    return "https://i0.wp.com/" + url.split("://", 1)[1].replace("@", "%40") + "?w=840&ssl=1"
+
+
+def warm(urls: list[str], rounds: int = 6, wait: float = 20) -> list[str]:
+    """画像中継は初回の取得に失敗することがあるので、成功するまで取り直す。
+
+    一度成功した画像は中継側に長く保存される。最後まで取れなかった URL を返す。
+    """
+    pending = [proxied(u) for u in urls]
+    for number in range(rounds):
+        if number:
+            time.sleep(wait)
+        failed = []
+        for url in pending:
+            try:
+                request = urllib.request.Request(url, headers={"User-Agent": "mathhistory-warm/1.0"})
+                with urllib.request.urlopen(request, timeout=40) as response:
+                    response.read()
+            except OSError:
+                failed.append(url)
+        pending = failed
+        if not pending:
+            break
+    return pending
+
+
+def image_urls(article: dict) -> list[str]:
+    urls = [RAW + p.relative_to(HERE).as_posix() for p in used_images(article)]
+    portrait = load_portraits().get(article["id"])
+    return urls + ([portrait["url"]] if portrait else [])
 
 
 def build_mail(article: dict, status: str) -> str:
@@ -220,6 +255,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--test", metavar="ID", help="指定の記事を下書きで送る（表示確認用。台帳に記録しない）")
+    parser.add_argument("--warm", action="store_true", help="全記事の画像を画像中継に読み込ませる")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -234,6 +270,13 @@ def main() -> int:
     if args.check:
         return 0
 
+    if args.warm:
+        urls = [u for a in articles for u in image_urls(a)]
+        failed = warm(urls, rounds=12)
+        print(f"画像 {len(urls)} 枚、読み込めなかったもの {len(failed)} 枚")
+        print("\n".join(failed))
+        return 1 if failed else 0
+
     if args.test:
         found = [a for a in articles if a["id"] == args.test]
         if not found:
@@ -246,6 +289,7 @@ def main() -> int:
             print(title)
             print(mail)
             return 0
+        warm(image_urls(article))
         send(title, mail)
         print(f"下書きで送信しました（台帳には記録しない）: {title}、画像 {len(used_images(article))} 枚")
         return 0
@@ -266,6 +310,9 @@ def main() -> int:
         print(mail)
         return 0
 
+    failed = warm(image_urls(article))
+    if failed:
+        print(f"::warning::画像中継が取得できていない画像が {len(failed)} 枚あります")
     send(article["title"], mail)
     ledger.append({"date": today, "status": status, **{k: article[k] for k in KEYS}})
     LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
