@@ -41,3 +41,34 @@ def analyze(r: float, n: int, kappa: float = MAIN) -> dict:
 
 def robustness(r: float, n: int) -> list:
     return [(k, analyze(r, n, k)) for k in KAPPAS]
+
+
+# ---- 3群の平均の差（一元配置分散分析）のベイズファクター ----
+# Rouder ら (2012) の方法。群の効果（標準化）に尺度 rscale の多変量コーシー事前分布を置く（JASP の初期設定は 0.5）。
+
+RSCALES = (0.25, 0.5, 0.707, 1.0)
+RSCALE_MAIN = 0.5
+
+
+def anova_bf(groups: list, rscale: float = RSCALE_MAIN) -> float:
+    """BF10（群の平均が違う／違わない）。"""
+    y = np.concatenate([np.asarray(g, float) for g in groups])
+    n, a = len(y), len(groups)
+    member = np.repeat(np.arange(a), [len(g) for g in groups])
+    # 合計が 0 になる効果の、直交する基底
+    basis = np.linalg.svd(np.eye(a) - 1.0 / a)[0][:, : a - 1]
+    x = basis[member]
+    x = x - x.mean(axis=0)
+    y = y - y.mean()
+    xx, xy, yy = x.T @ x, x.T @ y, float(y @ y)
+
+    def integrand(t):
+        g = np.exp(t)
+        m = np.eye(a - 1) / g + xx
+        sse = yy - xy @ np.linalg.solve(m, xy)
+        log_bf = -0.5 * np.linalg.slogdet(np.eye(a - 1) + g * xx)[1] - 0.5 * (n - 1) * np.log(sse / yy)
+        # g の事前分布は逆ガンマ(1/2, rscale^2/2)。t=log g の密度
+        log_prior = 0.5 * np.log(rscale ** 2 / (2 * np.pi)) - 0.5 * t - rscale ** 2 / (2 * g)
+        return np.exp(log_bf + log_prior)
+
+    return float(integrate.quad(integrand, -15, 30, limit=400)[0])

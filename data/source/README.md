@@ -33,6 +33,14 @@
 - 「OECD average-23」は、2003年から全回に参加した 23 の OECD 加盟国の平均。
 - 国名の「*」（Canada*, United States*）は、PISA の標本抽出基準を満たさなかった項目があるという OECD の注意。
 
+## 国の特徴で比べる論文の追加データ（2026-12-28 取得。`tools/build_pisa2025_country_catalog.py`）
+
+| ファイル | 取得元 | 中身と利用条件 |
+|---|---|---|
+| `pisa2025_escs/pisa2025_vol1_table_B1.2b_k68msa.xlsx` | https://stat.link/files/73451bc5-en/k68msa.xlsx | Table I.B1.2b.1 の ESCS の平均（OECD） |
+| `worldbank/gdp_pcap_ppp_2024.json` | https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.PP.KD?date=2024&format=json&per_page=400 | 一人当たりGDP（購買力平価、2024年。World Bank、CC BY 4.0） |
+| `statehist/BOP Extended State History Data.xlsx` | https://drive.google.com/uc?export=download&id=1OExJ70t0YBzlV1vhUE11bbQTW8tJH7cW （説明: https://sites.google.com/site/econolaols/extended-state-history-index） | 国家の歴史（Borcan, Olsson & Putterman, 2018）。**再配布の条件が書かれていないので、このリポジトリには入れない**。自動実行は取得元から取り、指紋（SHA-256）を照合する |
+
 ## TIMSS（IEA）
 
 『TIMSS 2023 International Results in Mathematics and Science』（IEA / Boston College）の Exhibit。

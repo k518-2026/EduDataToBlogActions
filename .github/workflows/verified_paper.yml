@@ -39,6 +39,13 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt pytest
 
+      - name: Fetch the state history data (not redistributed in this repository)
+        run: |
+          mkdir -p data/source/statehist
+          f="data/source/statehist/BOP Extended State History Data.xlsx"
+          curl -sSfL -o "$f" "https://drive.google.com/uc?export=download&id=1OExJ70t0YBzlV1vhUE11bbQTW8tJH7cW"
+          echo "019e4ab22141b939a9c60466f1c51620a127fc8c8a83638c8da07bd928b269a7  $f" | sha256sum -c -
+
       - name: Test
         run: python -m pytest -q tests/test_gate.py tests/test_verified_post.py
 

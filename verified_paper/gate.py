@@ -25,17 +25,21 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from verified_paper import figure
-from verified_paper.bayes import KAPPAS
-from tools import build_pisa2025_gender_catalog
+from verified_paper.bayes import KAPPAS, RSCALES
+from tools import build_pisa2025_country_catalog
 from verified_paper import prior
-from verified_paper.compose import COMPOSERS, COMPUTED, ROOT, SOURCES, WRITTEN, catalog_path, load_catalog, load_sources
+from verified_paper.compose import COMPOSERS, COMPUTED, ROOT, SOURCES, SUBJECTS, WRITTEN, catalog_path, load_catalog, load_sources
 
 LOCKS = Path(__file__).with_name("locks.json")
 # 公表元の原本から作り直す関数。ここに無いデータは使えない。
-BUILDERS = {dataset: partial(build_pisa2025_gender_catalog.build, subject)
-            for subject, (dataset, *_) in build_pisa2025_gender_catalog.SUBJECTS.items()}
+BUILDERS = {dataset: partial(build_pisa2025_country_catalog.build, dataset) for dataset in build_pisa2025_country_catalog.FACTORS}
 # 取得元として認める公式サイト
-OFFICIAL_HOSTS = {"www.oecd.org", "stat.link"}
+OFFICIAL_HOSTS = {"www.oecd.org", "stat.link", "api.worldbank.org", "data.worldbank.org"}
+# 公開の置き場所にあるデータは、サイトごと認めず、この住所そのものだけを認める（国家の歴史の研究者が公開しているもの）
+OFFICIAL_URLS = {
+    "https://sites.google.com/site/econolaols/extended-state-history-index",
+    "https://drive.google.com/uc?export=download&id=1OExJ70t0YBzlV1vhUE11bbQTW8tJH7cW",
+}
 JST = timezone(timedelta(hours=9))
 NUMBER = re.compile(r"[0-9０-９]|[%％]|[一二三四五六七八九十百千万]+(?=割|倍|分の|点|人|か国|年|位|番)")
 FORBIDDEN = {
@@ -116,8 +120,7 @@ def check_data(article: dict) -> list:
             errors.append(f"記録した指紋と違います: {name}")
     missing = [f["path"] for f in load_sources(dataset)["files"] if f["path"] not in locks[dataset]]
     errors += [f"指紋を記録していない原本があります: {m}" for m in missing]
-    subject = load_catalog(dataset).get("subject", "数学")
-    return errors + check_origin(dataset) + check_references(subject)
+    return errors + check_origin(dataset) + check_references(load_catalog(dataset).get("factor"))
 
 
 def check_origin(dataset: str) -> list:
@@ -126,26 +129,27 @@ def check_origin(dataset: str) -> list:
         return ["公表元の原本から作り直せないデータは使えません"]
     errors = []
     source = load_sources(dataset)
-    for url in [source["report_url"]] + [f["url"] for f in source["files"]]:
-        if urlparse(url).scheme != "https" or urlparse(url).hostname not in OFFICIAL_HOSTS:
+    for url in source["pages"] + [f["url"] for f in source["files"]]:
+        official = urlparse(url).scheme == "https" and urlparse(url).hostname in OFFICIAL_HOSTS
+        if not official and url not in OFFICIAL_URLS:
             errors.append(f"公式サイトではない取得元です: {url}")
     if BUILDERS[dataset]()["data"] != load_catalog(dataset)["data"]:
         errors.append("カタログの値が、原本から作り直した値と違います")
     return errors
 
 
-def check_references(subject: str) -> list:
+def check_references(factor: str) -> list:
     """引く文献には、書誌・DOI・引用箇所がそろっていること。"""
     works = prior.references()
     errors = []
-    for key in prior.keys_for(subject):
+    for key in prior.keys_for(factor):
         work = works.get(key, {})
         missing = [f for f in ("region", "cite", "year", "title", "reference", "quote") if not work.get(f)]
         if not (work.get("doi") or work.get("url")):
             missing.append("doi/url")
         if missing:
             errors.append(f"文献の記録が足りません: {key} {missing}")
-    regions = [works.get(k, {}).get("region") for k in prior.keys_for(subject)]
+    regions = [works.get(k, {}).get("region") for k in prior.keys_for(factor)]
     if regions.count("海外") < 3 or regions.count("日本") < 1:
         errors.append(f"先行研究が足りません（海外3本以上、日本1本以上）: 海外{regions.count('海外')}本、日本{regions.count('日本')}本")
     return errors
@@ -162,42 +166,89 @@ def check_computed(article: dict) -> list:
     return errors
 
 
+def _solve(m: list, v: list) -> tuple:
+    """(解, 行列式)。小さな連立方程式を掃き出し法で解く。"""
+    m = [row[:] + [x] for row, x in zip(m, v)]
+    size, det = len(m), 1.0
+    for i in range(size):
+        pivot = max(range(i, size), key=lambda k: abs(m[k][i]))
+        if pivot != i:
+            m[i], m[pivot], det = m[pivot], m[i], -det
+        det *= m[i][i]
+        for k in range(i + 1, size):
+            f = m[k][i] / m[i][i]
+            m[k] = [a - f * b for a, b in zip(m[k], m[i])]
+    out = [0.0] * size
+    for i in reversed(range(size)):
+        out[i] = (m[i][size] - sum(m[i][k] * out[k] for k in range(i + 1, size))) / m[i][i]
+    return out, det
+
+
+def anova_bf_check(groups: list, rscale: float) -> float:
+    """3群の BF10。bayes.py とは別の式（群の指示行列と射影、切片の積分）を、標準ライブラリだけで数値積分する。"""
+    y = [v for g in groups for v in g]
+    n, a = len(y), len(groups)
+    grand = statistics.fmean(y)
+    centred = [[v - grand for v in g] for g in groups]
+    sizes = [len(g) for g in groups]
+    sums = [sum(g) for g in centred]
+    total = sum(v * v for g in centred for v in g)
+    k = [[(1.0 if i == j else 0.0) - 1.0 / a for j in range(a)] for i in range(a)]
+    kdk = [[sum(k[i][m] * sizes[m] * k[m][j] for m in range(a)) for j in range(a)] for i in range(a)]
+    ks = [sum(k[i][m] * sums[m] for m in range(a)) for i in range(a)]
+    kn = [sum(k[i][m] * sizes[m] for m in range(a)) for i in range(a)]
+
+    def integrand(t):
+        g = math.exp(t)
+        inner = [[(1.0 if i == j else 0.0) + g * kdk[i][j] for j in range(a)] for i in range(a)]
+        by_y, det = _solve(inner, ks)
+        by_1, _ = _solve(inner, kn)
+        yvy = total - g * sum(p * q for p, q in zip(ks, by_y))
+        one_y = -g * sum(p * q for p, q in zip(kn, by_y))
+        one_one = n - g * sum(p * q for p, q in zip(kn, by_1))
+        sse = yvy - one_y ** 2 / one_one
+        log_bf = -0.5 * math.log(det) - 0.5 * math.log(one_one / n) - 0.5 * (n - 1) * math.log(sse / total)
+        log_prior = 0.5 * math.log(rscale ** 2 / (2 * math.pi)) - 0.5 * t - rscale ** 2 / (2 * g)
+        return math.exp(log_bf + log_prior)
+
+    steps = 3000
+    return _simpson([integrand(-12 + 37 * i / steps) for i in range(steps + 1)], 37 / steps)
+
+
+def _thirds_check(rows: list, subject: str) -> list:
+    """3群の分け方を、compose.py とは別の書き方で作る。"""
+    values = sorted(r["指標値"] for r in rows)
+    groups = [[], [], []]
+    for r in sorted(rows, key=lambda r: (r["指標値"], r["国・地域"])):
+        groups[min(2, values.index(r["指標値"]) * 3 // len(values))].append(r[f"{subject}得点"])
+    return groups
+
+
 def check_recompute(article: dict) -> list:
     doc = load_catalog(article["dataset_id"])
     key = COMPOSERS[article["dataset_id"]](doc)["key"]
-    rows = doc["data"]
-    score = f"{doc.get('subject', '数学')}得点"
-    gaps = [r["男子得点"] - r["女子得点"] for r in rows]
     errors = []
-    if any(abs(g - r["男女得点差"]) > 0.15 for g, r in zip(gaps, rows)):
-        errors.append("男子得点−女子得点が、公表の男女得点差と合いません")
-    pub = [r["男女得点差"] for r in rows]
-    other = {
-        "n": len(rows), "boys": sum(g > 0 for g in pub), "girls": sum(g < 0 for g in pub),
-        "boys_clear": sum(r["男女得点差"] > 1.96 * r["男女得点差の標準誤差"] for r in rows),
-        "girls_clear": sum(r["男女得点差"] < -1.96 * r["男女得点差の標準誤差"] for r in rows),
-        "r": statistics.correlation([r[score] for r in rows], pub),
-        "r_abs": statistics.correlation([r[score] for r in rows], [abs(g) for g in pub]),
-        "rho": statistics.correlation(_ranks([r[score] for r in rows]), _ranks(pub)),
-        "rho_abs": statistics.correlation(_ranks([r[score] for r in rows]), _ranks([abs(g) for g in pub])),
-    }
-    errors += [f"検算と合いません: {k} {key[k]} / {v}" for k, v in other.items() if abs(key[k] - v) > 1e-9]
-    for name, r in (("signed", other["r"]), ("abs", other["r_abs"])):
-        pairs = zip(key[f"bayes_{name}"], bayes_check(r, len(rows)))
-        if any(not math.isclose(x, y, rel_tol=1e-4) for mine, theirs in pairs for x, y in zip(mine, theirs)):
-            errors.append(f"ベイズファクターが検算と合いません: {name}")
-    cross = key["cross"]
-    gaps_by = {name: {r["国・地域"]: r["男女得点差"] for r in load_catalog(d)["data"]}
-               for name, d in (("math", prior.MATH), ("reading", prior.READING), ("science", prior.SCIENCE))}
-    common = [c for c in gaps_by["math"] if c in gaps_by["reading"]]
-    mean_abs = {name: statistics.fmean(abs(v) for v in g.values()) for name, g in gaps_by.items()}
-    again = {"cross_n": len(common), "ratio": mean_abs["reading"] / mean_abs["math"],
-             "cross_r": statistics.correlation([gaps_by["math"][c] for c in common], [gaps_by["reading"][c] for c in common]),
-             **{f"us_{name}": g["アメリカ"] for name, g in gaps_by.items()},
-             **{f"jp_{name}": g["日本"] for name, g in gaps_by.items()},
-             **{f"jpse_{name}": next(r["男女得点差の標準誤差"] for r in load_catalog(d)["data"] if r["国・地域"] == "日本")
-                for name, d in (("math", prior.MATH), ("reading", prior.READING), ("science", prior.SCIENCE))}}
-    errors += [f"検算と合いません: {k} {cross[k]} / {v}" for k, v in again.items() if abs(cross[k] - v) > 1e-9]
+    for subject in SUBJECTS:
+        rows = [r for r in doc["data"] if r[f"{subject}得点"] is not None]
+        y = [r[f"{subject}得点"] for r in rows]
+        x = [math.log(r["指標値"], 10) if doc["log"] else float(r["指標値"]) for r in rows]
+        groups = _thirds_check(rows, subject)
+        means = [statistics.fmean(g) for g in groups]
+        grand = statistics.fmean(y)
+        between = sum(len(g) * (m - grand) ** 2 for g, m in zip(groups, means))
+        within = sum((v - m) ** 2 for g, m in zip(groups, means) for v in g)
+        r = statistics.correlation(x, y)
+        mine = key[subject]
+        other = {"n": len(rows), "f": (between / 2) / (within / (len(rows) - 3)), "eta2": between / (between + within),
+                 "r": r, "slope": statistics.linear_regression(x, y).slope}
+        errors += [f"検算と合いません: {subject} {k} {mine[k]} / {v}" for k, v in other.items()
+                   if not math.isclose(mine[k], v, rel_tol=1e-9, abs_tol=1e-9)]
+        if mine["n_groups"] != [len(g) for g in groups] or any(abs(p - q) > 1e-9 for p, q in zip(mine["means"], means)):
+            errors.append(f"3群の平均が検算と合いません: {subject}")
+        if any(not math.isclose(p, anova_bf_check(groups, s), rel_tol=1e-4) for p, s in zip(mine["bf_anova_all"], RSCALES)):
+            errors.append(f"3群のベイズファクターが検算と合いません: {subject}")
+        if any(not math.isclose(p, q[0], rel_tol=1e-4) for p, q in zip(mine["bf_r_all"], bayes_check(r, len(rows)))):
+            errors.append(f"相関のベイズファクターが検算と合いません: {subject}")
     return errors
 
 
@@ -208,7 +259,7 @@ def check_written(article: dict) -> list:
     for label, text in [("title", title)] + [(n, article["sections"].get(n, "")) for n in WRITTEN]:
         if not text.strip():
             errors.append(f"{label}: 空です")
-        found = NUMBER.search(text.replace("PISA 2025", ""))
+        found = NUMBER.search(text.replace("PISA 2025", "").replace("一人当たり", "").replace("一人一人", "").replace("三つ", "").replace("3群", ""))
         if found:
             errors.append(f"{label}: 数字があります「{found.group()}」（数字は計算する節だけに書く）")
         errors += [f"{label}: 国・地域の名前があります「{c}」" for c in names if c in text]
@@ -276,8 +327,7 @@ def main(command: str, target: str) -> int:
         if doc.get("verification", {}).get("status") != "verified":
             print("検証済みでないデータは指紋を記録しません")
             return 1
-        others = [catalog_path(d) for d in (prior.MATH, prior.READING, prior.SCIENCE) if d != target]
-        files = [catalog_path(target), *others, SOURCES, prior.REFERENCES] + [ROOT / f["path"] for f in load_sources(target)["files"]]
+        files = [catalog_path(target), SOURCES, prior.REFERENCES] + [ROOT / f["path"] for f in load_sources(target)["files"]]
         locks = json.loads(LOCKS.read_text(encoding="utf-8")) if LOCKS.exists() else {}
         locks[target] = {f.relative_to(ROOT).as_posix(): file_sha(f) for f in files}
         LOCKS.write_text(json.dumps(locks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

@@ -1,3 +1,6 @@
+# Not redistributed (no license stated); fetched from the source when needed
+data/source/statehist/
+
 # Python
 __pycache__/
 *.py[cod]

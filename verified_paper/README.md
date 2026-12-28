@@ -28,7 +28,7 @@ python -m verified_paper.gate approve <article.json>   # 利用者が読んで�
 
 ## 図と比較表
 
-- 散布図（回帰直線と95%信用区間の帯、男女差と差の大きさの2枚組）は `figure.py` が作り `figures/` に置く。
+- 散布図（数学・読解力・科学の3枚組。3群の色分け、回帰直線と95%信用区間の帯、調査した国・地域の数 n）は `figure.py` が作り `figures/` に置く。
   帯は情報のない事前分布を置いた回帰の計算で、相関係数の事前分布とは別（図の説明にも書く）。
 - 図は `gate build` で作り直す。データと合わない図、記録と違うファイルは第2層で止まる。
 - 頻度論とベイズの比較表は `table` の節（数字の節）。
@@ -37,7 +37,7 @@ python -m verified_paper.gate approve <article.json>   # 利用者が読んで�
 
 ```
 python -m verified_paper.post --dry-run   # 次に送る論文を表示するだけ
-python -m verified_paper.post --preview 001_pisa2025_gender_gap.json   # 承認前の確認用。必ず下書き、台帳に記録しない
+python -m verified_paper.post --preview 004_pisa2025_gdp.json   # 承認前の確認用。必ず下書き、台帳に記録しない
 python -m verified_paper.post             # 承認済みで未投稿の1本を送り、posted.json に記録
 ```
 
@@ -63,4 +63,17 @@ GitHub では `.github/workflows/verified_paper.yml` を手で実行する（dry
 - 「何と何を比べるか」という問いの立て方の誤りは、機械では止まらない。最初の見本では、
   男女差の符号つきの値の相関を「差の大きさ」の話にしかけて、人（作成者）が直した。
 - 文章の節の確認役も言語モデルで、見落とす。最後は人が読む。
-- 型は「国・地域の得点差」の1つだけ。
+- 型は「国の特徴で3群に分けた比較と、相関・回帰」の1つだけ（`compose.py`）。
+- 国どうしの比較なので、因果関係も、生徒一人一人のことも分からない。
+
+## 今の3本（2026-12-28）
+
+| 論文 | 国の特徴 | データ |
+|---|---|---|
+| `004_pisa2025_gdp.json` | 一人当たりGDP（購買力平価、2024年） | World Bank |
+| `005_pisa2025_escs.json` | ESCSの平均（親の所得そのものではない） | PISA 2025 |
+| `006_pisa2025_statehistory.json` | 国家の歴史の長さ（2000年まで） | Borcan・Olsson・Putterman |
+
+男女差の3本は、比べる軸を変えるために取り下げた（`C:\ClaudeCode\_archive\edudata-gender-2026-12-28`）。
+3群の比較のベイズファクターは Rouder ら（2012）の JZS 一元配置。尺度 0.5 が主、0.25・0.707・1.0 も計算する。
+2026-12-28 に R の `BayesFactor::anovaBF` と一致を確かめた（自動検査には入っていない）。

@@ -7,7 +7,7 @@ import pytest
 
 from verified_paper import gate
 
-ARTICLE = Path(__file__).parent.parent / "verified_paper" / "articles" / "001_pisa2025_gender_gap.json"
+ARTICLE = Path(__file__).parent.parent / "verified_paper" / "articles" / "004_pisa2025_gdp.json"
 
 
 @pytest.fixture()
@@ -24,10 +24,10 @@ def test_good_article_passes(good):
 
 
 @pytest.mark.parametrize("section,old,new", [
-    ("results", "イギリス", "日本"),
-    ("results", "男子の得点が高い国・地域は", "女子の得点が高い国・地域は"),
+    ("results", "エストニア", "アメリカ"),
+    ("results", "指標が大きい群ほど平均得点が高かった", "指標が大きい群ほど平均得点が低かった"),
     ("results", "正の相関", "負の相関"),
-    ("results", "71", "19"),
+    ("group_table", "下位群|", "上位群|"),
     ("abstract", "調べた。", "調べた。達成率は99.9%だった。"),
 ])
 def test_tampered_numbers_are_stopped(good, section, old, new):
@@ -54,7 +54,21 @@ def test_tampered_bayes_factor_is_stopped(good):
 def test_wrong_bayes_calculation_is_stopped(good, monkeypatch):
     original = gate.bayes_check
     monkeypatch.setattr(gate, "bayes_check", lambda r, n: [(a * 1.01, b) for a, b in original(r, n)])
-    assert gate.run(good)["3 検算"]
+    assert any("相関のベイズファクター" in e for e in gate.run(good)["3 検算"])
+
+
+def test_wrong_group_bayes_factor_is_stopped(good, monkeypatch):
+    original = gate.anova_bf_check
+    monkeypatch.setattr(gate, "anova_bf_check", lambda groups, s: original(groups, s) * 1.01)
+    assert any("3群のベイズファクター" in e for e in gate.run(good)["3 検算"])
+
+
+def test_three_groups_keep_equal_values_together():
+    from verified_paper.compose import thirds
+
+    rows = [{"国・地域": str(i), "指標値": v} for i, v in enumerate([1, 2, 2, 2, 3, 4])]
+    sizes = [len(g) for g in thirds({}, rows)]
+    assert sum(sizes) == 6 and sizes == [4, 0, 2]
 
 
 def test_review_of_old_numbers_is_stopped(good):
@@ -67,8 +81,7 @@ def test_hand_made_data_is_stopped(good, monkeypatch):
 
     def invented(dataset_id):
         doc = real(dataset_id)
-        if "数学得点" in doc["data"][0]:
-            doc["data"][0]["数学得点"] += 1
+        doc["data"][0]["指標値"] += 1
         return doc
 
     monkeypatch.setattr(gate, "load_catalog", invented)
@@ -76,33 +89,33 @@ def test_hand_made_data_is_stopped(good, monkeypatch):
 
 
 def test_changed_url_is_stopped(good):
-    good["sections"]["sources"] = good["sections"]["sources"].replace("68stqn", "xxxxxx")
+    good["sections"]["sources"] = good["sections"]["sources"].replace("mrq53f", "xxxxxx")
     assert gate.run(good)["2 数字の節"]
 
 
 def test_unofficial_source_is_stopped(monkeypatch):
     monkeypatch.setattr(gate, "OFFICIAL_HOSTS", {"www.oecd.org"})
-    assert gate.check_origin("oecd_pisa2025_gender_gap")
+    assert gate.check_origin("pisa2025_by_gdp")
     assert gate.check_origin("some_hand_written_data")
 
 
 def test_changed_prior_claim_is_stopped(good):
-    assert "Stoet" in good["sections"]["prior"]
-    good["sections"]["prior"] = good["sections"]["prior"].replace("大きいと報告した", "小さいと報告した", 1)
+    assert "Woessmann" in good["sections"]["prior"]
+    good["sections"]["prior"] = good["sections"]["prior"].replace("正の関連", "負の関連", 1)
     assert gate.run(good)["2 数字の節"]
 
 
 def test_reference_without_quote_is_stopped(monkeypatch):
     works = gate.prior.references()
-    works["stoet2013"] = {**works["stoet2013"], "quote": ""}
+    works["araki2026"] = {**works["araki2026"], "quote": ""}
     monkeypatch.setattr(gate.prior, "references", lambda: works)
-    assert gate.check_references("数学")
+    assert gate.check_references("gdp")
 
 
 def test_too_few_prior_studies_are_stopped(monkeypatch):
-    assert not gate.check_references("科学")
-    monkeypatch.setattr(gate.prior, "keys_for", lambda subject: ["stoet2013", "else2010", "marks2008"])
-    assert any("先行研究が足りません" in e for e in gate.check_references("数学"))
+    assert not gate.check_references("history")
+    monkeypatch.setattr(gate.prior, "keys_for", lambda factor: ["woessmann2016", "araki2026", "sirin2005"])
+    assert any("先行研究が足りません" in e for e in gate.check_references("gdp"))
 
 
 def test_replaced_figure_or_edited_table_is_stopped(good):
@@ -110,7 +123,7 @@ def test_replaced_figure_or_edited_table_is_stopped(good):
     assert gate.run(good)["2 数字の節"]
     good["figure"] = None
     assert "図がありません" in gate.run(good)["2 数字の節"]
-    good["sections"]["table"] = good["sections"]["table"].replace("有意でない", "有意")
+    good["sections"]["table"] = good["sections"]["table"].replace("有意", "有意でない", 1)
     assert any("table" in e for e in gate.run(good)["2 数字の節"])
 
 

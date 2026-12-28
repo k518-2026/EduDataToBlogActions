@@ -25,7 +25,7 @@ LEDGER = HERE / "posted.json"
 # 画像は添付せず、この公開リポジトリを配信する URL で読み込む（数学史の投稿と同じ方式）。
 RAW = "https://cdn.statically.io/gh/k518-2026/EduDataToBlogActions/main/verified_paper/"
 ORDER = (("abstract", "要約"), ("background", "背景"), ("prior", "これまでの研究"), ("novelty", "本研究の新規性（What's New）"),
-         ("methodology", "方法"), ("results", "結果"), ("bayes", "ベイズ統計の結果"), ("table", "頻度論とベイズ統計の比較"), ("comparison", "先行研究との比較"),
+         ("methodology", "方法"), ("results", "結果"), ("group_table", "3群の平均得点"), ("bayes", "ベイズ統計の結果"), ("table", "頻度論とベイズ統計の比較"), ("comparison", "先行研究との比較"),
          ("discussion", "考察"), ("limitations", "この分析で分からないことと今後の課題"), ("sources", "データの取得元"),
          ("references", "引用文献"))
 NOTE = ("この記事の数値・結果・先行研究との比較の文は、公表データと文献の記録からプログラムで組み立てた。"
@@ -85,7 +85,7 @@ def build_mail(article: dict, status: str) -> str:
     parts = []
     for key, heading in ORDER:
         parts.append(f"<h2>{html.escape(heading, quote=False)}</h2>")
-        if key == "table":
+        if key in ("group_table", "table"):
             parts.append(table_html(article["sections"][key]))
             continue
         lines = article["sections"][key].split("\n")

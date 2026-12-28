@@ -1,29 +1,23 @@
 {
-  "oecd_pisa2025_gender_gap": {
-    "data/catalog/oecd_pisa2025_gender_gap.json": "01438f0d56c754431749cb34709853465313e9cf99342c0094447182f3380bab",
-    "verified_paper/data/oecd_pisa2025_gender_gap_reading.json": "fb9960a47b2b63cf69a446b7669e6909e0aca4f7701615c43a440c5bf5dd2a50",
-    "verified_paper/data/oecd_pisa2025_gender_gap_science.json": "3fbb543931257a4fe41476a3c4983f8baa6c22f79e353578a431ad8477228095",
-    "verified_paper/sources.json": "3027259775566336248a580a346e00344f0ea11efe96d3916630ed6dedcf2361",
-    "verified_paper/references.json": "3806ab564298173064f821928b31bbb2b55408000447564d28f799b26899f253",
+  "pisa2025_by_gdp": {
+    "verified_paper/data/pisa2025_by_gdp.json": "00a28a28f6f980993efce198542ca1293323156bceb2ea35bf352db3a022ae1f",
+    "verified_paper/sources.json": "2967bf22e70e07b31c96ec894106a9b7edc37f1d19071139e0fe3f226030d089",
+    "verified_paper/references.json": "d0dc94d3874fd72584a4adb0ad687aa4fd0ec85a046740b110945313f52b6acf",
     "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
-    "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx": "7b0641d2dd791daef27ca1616c2f997a8262b685c622f112d9a2e28a878b05a3"
+    "data/source/worldbank/gdp_pcap_ppp_2024.json": "1f53c13303a5648fbbce9a0a015033d1ed31a996b530d89097b86519e8e34419"
   },
-  "oecd_pisa2025_gender_gap_reading": {
-    "verified_paper/data/oecd_pisa2025_gender_gap_reading.json": "fb9960a47b2b63cf69a446b7669e6909e0aca4f7701615c43a440c5bf5dd2a50",
-    "data/catalog/oecd_pisa2025_gender_gap.json": "01438f0d56c754431749cb34709853465313e9cf99342c0094447182f3380bab",
-    "verified_paper/data/oecd_pisa2025_gender_gap_science.json": "3fbb543931257a4fe41476a3c4983f8baa6c22f79e353578a431ad8477228095",
-    "verified_paper/sources.json": "3027259775566336248a580a346e00344f0ea11efe96d3916630ed6dedcf2361",
-    "verified_paper/references.json": "3806ab564298173064f821928b31bbb2b55408000447564d28f799b26899f253",
+  "pisa2025_by_escs": {
+    "verified_paper/data/pisa2025_by_escs.json": "97c57c9157c80304306e1ee18811822a23fae6881a18cb37683bd8e004c52318",
+    "verified_paper/sources.json": "2967bf22e70e07b31c96ec894106a9b7edc37f1d19071139e0fe3f226030d089",
+    "verified_paper/references.json": "d0dc94d3874fd72584a4adb0ad687aa4fd0ec85a046740b110945313f52b6acf",
     "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
-    "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx": "7b0641d2dd791daef27ca1616c2f997a8262b685c622f112d9a2e28a878b05a3"
+    "data/source/pisa2025_escs/pisa2025_vol1_table_B1.2b_k68msa.xlsx": "ef9a6a1e36597f44124892831d9816bc21018bef948c43e76984e153fbd3ae1a"
   },
-  "oecd_pisa2025_gender_gap_science": {
-    "verified_paper/data/oecd_pisa2025_gender_gap_science.json": "3fbb543931257a4fe41476a3c4983f8baa6c22f79e353578a431ad8477228095",
-    "data/catalog/oecd_pisa2025_gender_gap.json": "01438f0d56c754431749cb34709853465313e9cf99342c0094447182f3380bab",
-    "verified_paper/data/oecd_pisa2025_gender_gap_reading.json": "fb9960a47b2b63cf69a446b7669e6909e0aca4f7701615c43a440c5bf5dd2a50",
-    "verified_paper/sources.json": "3027259775566336248a580a346e00344f0ea11efe96d3916630ed6dedcf2361",
-    "verified_paper/references.json": "3806ab564298173064f821928b31bbb2b55408000447564d28f799b26899f253",
+  "pisa2025_by_statehistory": {
+    "verified_paper/data/pisa2025_by_statehistory.json": "df2e403877589c2839b0319419c68cf4a6742eb96dc103bfda420aaa18d4d698",
+    "verified_paper/sources.json": "2967bf22e70e07b31c96ec894106a9b7edc37f1d19071139e0fe3f226030d089",
+    "verified_paper/references.json": "d0dc94d3874fd72584a4adb0ad687aa4fd0ec85a046740b110945313f52b6acf",
     "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx": "14e958538fc68dc4bf25b47ad11c4f3f90035873aa96616925e5cea0af242fb8",
-    "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx": "7b0641d2dd791daef27ca1616c2f997a8262b685c622f112d9a2e28a878b05a3"
+    "data/source/statehist/BOP Extended State History Data.xlsx": "019e4ab22141b939a9c60466f1c51620a127fc8c8a83638c8da07bd928b269a7"
   }
 }

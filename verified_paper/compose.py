@@ -1,21 +1,25 @@
 """数字と結果の文は、言語モデルに書かせず、データからこのプログラムが組み立てる。
 
-今ある型は「国・地域の横断データ：二つの群の得点差」（PISA 2025 数学の男女差）の1つ。
+今ある型は「国・地域の横断データ：国の特徴で3群に分けた比較と、相関・回帰」の1つ（compose_factor）。
 型を増やすときは、compose_<型>() を足して COMPOSERS に登録する。
 """
 import json
 import math
 from pathlib import Path
 
-import pandas as pd
+import numpy as np
 from scipy import stats
 
 from verified_paper import prior
-from verified_paper.bayes import KAPPAS, MAIN, analyze, robustness
+from verified_paper.bayes import KAPPAS, MAIN, RSCALE_MAIN, RSCALES, analyze, anova_bf, robustness
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "data" / "catalog"
+DATA = Path(__file__).with_name("data")
 SOURCES = Path(__file__).with_name("sources.json")
+
+SUBJECTS = ("数学", "読解力", "科学")
+GROUPS = ("下位群", "中位群", "上位群")
+SHORT = {"gdp": "一人当たりGDP", "escs": "ESCSの平均", "history": "国家の歴史の長さ"}
 
 
 def load_sources(dataset_id: str) -> dict:
@@ -23,12 +27,68 @@ def load_sources(dataset_id: str) -> dict:
 
 
 def catalog_path(dataset_id: str) -> Path:
-    path = CATALOG / f"{dataset_id}.json"
-    return path if path.exists() else Path(__file__).with_name("data") / f"{dataset_id}.json"
+    return DATA / f"{dataset_id}.json"
 
 
 def load_catalog(dataset_id: str) -> dict:
     return json.loads(catalog_path(dataset_id).read_text(encoding="utf-8"))
+
+
+def predictor(doc: dict, value: float) -> float:
+    """相関と回帰に使う値。一人当たりGDPは対数にする。"""
+    return math.log10(value) if doc["log"] else float(value)
+
+
+def thirds(doc: dict, rows: list) -> list:
+    """指標の小さい順に並べ、国の数がほぼ同じになるように3つに分ける。同じ値の国は同じ群にする。"""
+    ordered = sorted(rows, key=lambda r: (r["指標値"], r["国・地域"]))
+    n = len(ordered)
+    group_of = {}
+    for row in ordered:
+        first = next(j for j, other in enumerate(ordered) if other["指標値"] == row["指標値"])
+        group_of[row["国・地域"]] = min(2, first * 3 // n)
+    return [[r for r in ordered if group_of[r["国・地域"]] == g] for g in range(3)]
+
+
+def subset(doc: dict, subject: str) -> list:
+    return [r for r in doc["data"] if r[f"{subject}得点"] is not None]
+
+
+def analyze_subject(doc: dict, subject: str) -> dict:
+    rows = subset(doc, subject)
+    score = np.array([r[f"{subject}得点"] for r in rows])
+    x = np.array([predictor(doc, r["指標値"]) for r in rows])
+    members = thirds(doc, rows)
+    groups = [[r[f"{subject}得点"] for r in g] for g in members]
+    f, p_f = stats.f_oneway(*groups)
+    between = sum(len(g) * (np.mean(g) - score.mean()) ** 2 for g in groups)
+    r, p = stats.pearsonr(x, score)
+    slope, intercept = np.polyfit(x, score, 1)
+    residual = score - intercept - slope * x
+    order = np.argsort(residual)
+    names = [row["国・地域"] for row in rows]
+    japan = None
+    if "日本" in names:
+        i = names.index("日本")
+        japan = {"residual": float(residual[i]), "score": float(score[i]),
+                 "group": next(g for g, group in enumerate(members) if any(m["国・地域"] == "日本" for m in group))}
+    main = analyze(float(r), len(rows), MAIN)
+    return {
+        "n": len(rows),
+        "n_groups": [len(g) for g in groups],
+        "means": [float(np.mean(g)) for g in groups],
+        "sds": [float(np.std(g, ddof=1)) for g in groups],
+        "f": float(f), "p_f": float(p_f), "eta2": float(between / np.sum((score - score.mean()) ** 2)),
+        "bf_anova": anova_bf(groups),
+        "bf_anova_all": [anova_bf(groups, s) for s in RSCALES],
+        "r": float(r), "p": float(p), "rho": float(stats.spearmanr(x, score)[0]),
+        "slope": float(slope),
+        "bf_r": main["bf10"], "median": main["median"], "low": main["low"], "high": main["high"],
+        "bf_r_all": [a["bf10"] for _, a in robustness(float(r), len(rows))],
+        "above": [(names[i], float(residual[i])) for i in order[::-1][:3]],
+        "below": [(names[i], float(residual[i])) for i in order[:3]],
+        "japan": japan,
+    }
 
 
 def _strength(r: float) -> str:
@@ -44,53 +104,40 @@ def _p(p: float) -> str:
 
 
 def _d(x: float) -> str:
-    return f"{x:.2f}".replace("0.", ".", 1) if abs(x) < 1 else f"{x:.2f}"
+    text = f"{x:.2f}"
+    return text.replace("0.", ".", 1) if abs(x) < 1 else text
 
 
 def _bf(x: float) -> str:
     if x >= 1000:
-        return "1000超の"
-    return f"{x:.2f}" if x < 10 else f"{x:.1f}"
+        return "1000超"
+    if x >= 10:
+        return f"{x:.1f}"
+    return f"{x:.2f}"
+
+
+def _range(values: list) -> str:
+    low, high = _bf(min(values)), _bf(max(values))
+    return f"すべて{low}" if low == high else f"{low}～{high}"
 
 
 def _kappa(k: float) -> str:
     return "1/3" if abs(k - 1 / 3) < 1e-9 else f"{k:g}"
 
 
-def _evidence(bf10: float) -> str:
+def _evidence(bf10: float, yes: str, no: str) -> str:
     """ベイズファクターの言い表し方（よく使われる目安の区分）。"""
-    size, side = (bf10, "相関がある") if bf10 >= 1 else (1 / bf10, "相関がない")
+    size, side = (bf10, yes) if bf10 >= 1 else (1 / bf10, no)
     grade = "弱い" if size < 3 else "中程度の" if size < 10 else "強い" if size < 30 else "非常に強い"
     return f"「{side}」を支持する{grade}証拠"
 
 
-def _times(bf_neg: float) -> str:
-    """片側の仮説（負の相関）と「相関がない」の比を、支持されたほうを主語にして書く。"""
-    if bf_neg >= 1:
-        return f"負の相関の仮説が{_bf(bf_neg)}倍"
-    return f"「相関がない」が{_bf(1 / bf_neg)}倍"
+def _corr_evidence(bf: float) -> str:
+    return _evidence(bf, "相関がある", "相関がない")
 
 
-def _bayes_text(label: str, r: float, n: int) -> str:
-    main = analyze(r, n, MAIN)
-    rows = robustness(r, n)
-    tens = [a["bf10"] for _, a in rows]
-    negs = [a["bf_neg"] for _, a in rows]
-    listed = "、".join(f"κ={_kappa(k)}で{_bf(a['bf10'])}" for k, a in rows)
-    kinds = {_evidence(x) for x in tens}
-    if len(kinds) == 1:
-        verdict = "事前分布の幅を変えても、この区分は変わらなかった。"
-    elif min(tens) < 1 < max(tens):
-        verdict = "事前分布の幅によって、どちらを支持するかが入れ替わった。結論は事前分布に左右される。"
-    else:
-        verdict = "支持する側は変わらなかったが、証拠の強さの区分は事前分布の幅によって変わった。"
-    return (
-        f"【{label}】BF10={_bf(main['bf10'])}（κ=1）で、{_evidence(main['bf10'])}だった。"
-        f"相関係数の事後分布の中央値は{_d(main['median'])}、95%信用区間は[{_d(main['low'])}, {_d(main['high'])}]だった。"
-        f"頑健性の確認では、BF10は{listed}だった（最小{_bf(min(tens))}、最大{_bf(max(tens))}）。{verdict}"
-        f"また、負の相関を仮定する片側の仮説と「相関がない」を比べると、{_times(main['bf_neg'])}支持された"
-        f"（κが最小のときは{_times(negs[0])}、最大のときは{_times(negs[-1])}）。"
-    )
+def _mean_evidence(bf: float) -> str:
+    return _evidence(bf, "群の平均に差がある", "群の平均に差がない")
 
 
 def _ci(r: float, n: int) -> tuple:
@@ -99,125 +146,194 @@ def _ci(r: float, n: int) -> tuple:
     return math.tanh(z - half), math.tanh(z + half)
 
 
-def _table(n: int, pairs: list) -> str:
-    """頻度論とベイズの比較表。pairs は (見出し, r, p)。行は「|」で区切る。"""
-    columns = []
-    for _, r, p in pairs:
-        low, high = _ci(r, n)
-        main = analyze(r, n, MAIN)
-        tens = [a["bf10"] for _, a in robustness(r, n)]
-        columns.append([
-            _d(r), f"[{_d(low)}, {_d(high)}]", _p(p), "有意" if p < 0.05 else "有意でない",
-            _d(main["median"]), f"[{_d(main['low'])}, {_d(main['high'])}]", _bf(main["bf10"]),
-            _evidence(main["bf10"]), f"{_bf(min(tens))}～{_bf(max(tens))}",
-        ])
-    heads = ["頻度論：相関係数 r", "頻度論：95%信頼区間", "頻度論：p値", "頻度論：判定（5%水準）",
-             "ベイズ：ρの事後中央値", "ベイズ：95%信用区間", "ベイズ：BF10（κ=1）", "ベイズ：解釈",
-             "ベイズ：BF10の範囲（κ=1/3～2）"]
-    lines = ["項目|" + "|".join(label for label, _, _ in pairs)]
-    lines += [head + "|" + "|".join(column[i] for column in columns) for i, head in enumerate(heads)]
-    for label, r, p in pairs:
-        significant = "有意だった" if p < 0.05 else "有意でなかった"
-        lines.append(f"{label}：頻度論では{significant}。ベイズでは{_evidence(analyze(r, n, MAIN)['bf10'])}だった。")
-    lines.append("p値とBF10は答えている問いが違うので、数の大きさを直接は比べられない。")
+def _value(doc: dict, v: float) -> str:
+    if doc["factor"] == "gdp":
+        return f"{v:,.0f}国際ドル"
+    if doc["factor"] == "history":
+        return f"{v:,.0f}年"
+    return f"{v:+.2f}"
+
+
+def _order_text(means: list) -> str:
+    """3群の平均の並び方。"""
+    low, mid, high = means
+    if low < mid < high:
+        return "指標が大きい群ほど平均得点が高かった"
+    if low > mid > high:
+        return "指標が大きい群ほど平均得点が低かった"
+    if mid >= max(low, high):
+        return "中位群の平均得点が高い山なりの形だった"
+    if mid <= min(low, high):
+        return "中位群の平均得点が低い谷形だった"
+    return "指標の大きさの順には並ばなかった"
+
+
+def _listed(pairs: list) -> str:
+    return "、".join(f"{name}（{value:+.1f}点）" for name, value in pairs)
+
+
+def _group_table(doc: dict, results: dict) -> str:
+    lines = ["群|指標の範囲|" + "|".join(f"{s}の平均（SD、国の数）" for s in SUBJECTS)]
+    for i, (group, members) in enumerate(zip(GROUPS, thirds(doc, doc["data"]))):
+        values = [r["指標値"] for r in members]
+        cells = [f"{a['means'][i]:.1f}（{a['sds'][i]:.1f}、{a['n_groups'][i]}）" for a in results.values()]
+        lines.append(f"{group}|{_value(doc, min(values))}～{_value(doc, max(values))}|" + "|".join(cells))
+    lines.append("SDは群の中の国どうしの標準偏差。指標の範囲は全体を3つに分けたときのもので、教科ごとに欠けた国があると群の境目が少し動く。")
     return "\n".join(lines)
 
 
-def compose_gap(doc: dict) -> dict:
-    """男女得点差の型。返り値は、節の本文と、別の方法で検算するための主要な値。"""
-    df = pd.DataFrame(doc["data"])
-    n = len(df)
-    subject = doc.get("subject", "数学")
-    gap, score, se = df["男女得点差"], df[f"{subject}得点"], df["男女得点差の標準誤差"]
-    boys = int((gap > 0).sum())
-    girls = int((gap < 0).sum())
-    clear = gap.abs() > 1.96 * se
-    boys_clear = int((clear & (gap > 0)).sum())
-    girls_clear = int((clear & (gap < 0)).sum())
-    r, p = stats.pearsonr(score, gap)
-    low, high = _ci(r, n)
-    r_abs, p_abs = stats.pearsonr(score, gap.abs())
-    rho, rho_abs = stats.spearmanr(score, gap)[0], stats.spearmanr(score, gap.abs())[0]
-    ordered = df.sort_values("男女得点差", ascending=False)
-    def listed(rows, who):
-        if rows.empty:
-            return f"{who}が高い国・地域はなかった。"
-        names = "、".join(f"{a}（{abs(b):.1f}点）" for a, b in zip(rows["国・地域"][:3], rows["男女得点差"][:3]))
-        return f"{who}が高い側で差が大きいのは、{names}だった。"
+def _compare_table(results: dict) -> str:
+    rows = [
+        ("国の数", lambda a: str(a["n"])),
+        ("3群の差　頻度論：F", lambda a: f"{a['f']:.2f}"),
+        ("3群の差　頻度論：p値", lambda a: _p(a["p_f"])),
+        ("3群の差　頻度論：η²", lambda a: _d(a["eta2"])),
+        ("3群の差　ベイズ：BF10", lambda a: _bf(a["bf_anova"])),
+        ("3群の差　ベイズ：BF10の範囲", lambda a: _range(a['bf_anova_all'])),
+        ("相関　頻度論：r", lambda a: _d(a["r"])),
+        ("相関　頻度論：95%信頼区間", lambda a: "[{}, {}]".format(*map(_d, _ci(a["r"], a["n"])))),
+        ("相関　頻度論：p値", lambda a: _p(a["p"])),
+        ("相関　ベイズ：ρの事後中央値", lambda a: _d(a["median"])),
+        ("相関　ベイズ：95%信用区間", lambda a: f"[{_d(a['low'])}, {_d(a['high'])}]"),
+        ("相関　ベイズ：BF10", lambda a: _bf(a["bf_r"])),
+        ("相関　ベイズ：BF10の範囲", lambda a: _range(a['bf_r_all'])),
+    ]
+    lines = ["項目|" + "|".join(SUBJECTS)]
+    lines += [name + "|" + "|".join(make(a) for a in results.values()) for name, make in rows]
+    for subject, a in results.items():
+        lines.append(f"{subject}：3群の差は{'有意' if a['p_f'] < 0.05 else '有意でない'}（頻度論）、{_mean_evidence(a['bf_anova'])}（ベイズ）。"
+                     f"相関は{'有意' if a['p'] < 0.05 else '有意でない'}（頻度論）、{_corr_evidence(a['bf_r'])}（ベイズ）。")
+    lines.append("BF10の範囲は、事前分布の幅を変えた場合の最小と最大である。p値とBF10は答えている問いが違うので、数の大きさを直接は比べられない。")
+    return "\n".join(lines)
 
-    largest = listed(ordered[ordered["男女得点差"] > 0], "男子") + listed(ordered[::-1][ordered[::-1]["男女得点差"] < 0], "女子")
-    japan = df[df["国・地域"] == "日本"].iloc[0]
-    japan_rank = int((gap > japan["男女得点差"]).sum()) + 1
-    link = (
-        "この相関は、偶然では説明しにくい大きさだった。" if p < 0.05
-        else "この相関は、偶然の範囲でも起こりうる大きさだった。"
+
+def _robust_text(label: str, values: list, names: list, evidence) -> str:
+    kinds = {evidence(v) for v in values}
+    if len(kinds) == 1:
+        verdict = "どの幅でも区分は同じだった"
+    elif min(values) < 1 < max(values):
+        verdict = "幅によって支持する側が入れ替わり、結論は事前分布に左右される"
+    else:
+        verdict = "支持する側は同じだが、証拠の強さの区分は幅によって変わった"
+    return f"{label}のBF10は" + "、".join(f"{n}で{_bf(v)}" for n, v in zip(names, values)) + f"で、{verdict}。"
+
+
+def compose_factor(doc: dict) -> dict:
+    """国の特徴で分ける型。返り値は、節の本文と、別の方法で検算するための主要な値。"""
+    factor, name = doc["factor"], doc["factor_name"]
+    short = SHORT[factor]
+    results = {s: analyze_subject(doc, s) for s in SUBJECTS}
+    total = len(doc["data"])
+    x_name = f"{short}（常用対数）" if doc["log"] else short
+
+    measure = {
+        "gdp": "一人当たりGDPは、世界銀行が公表する購買力平価の値（2021年基準の国際ドル、2024年）である。値の偏りが大きいので、相関と回帰には常用対数にして使った。",
+        "escs": "ESCSは、PISAが生徒への質問から作る、親の職業・親の学歴・家庭の持ち物をまとめた指標で、値が大きいほど家庭の背景が恵まれていることを表す。ここでは国・地域の平均を使った。親の所得そのものではない。",
+        "history": "国家の歴史の長さは、Borcan・Olsson・Puttermanのデータで、部族を超える政府が現在の国の領域にあった最初の50年の区切りから2000年までの年数とした。途中の中断や外国による支配は考えていない。同じ表の指数（中断や支配を重みづけしたもの）でも相関を確かめた。",
+    }[factor]
+    excluded = f"次の国・地域は対象から除いた：{'、'.join(doc['excluded'])}。" if doc["excluded"] else ""
+    methodology = (
+        f"対象は、{name}と平均得点がそろう{total}の国・地域である（教科によって数が少し違う）。{excluded}"
+        f"平均得点はPISA 2025の公表値（数学・読解力・科学）を使った。{measure}"
+        f"第一に、{short}の小さい順に並べて、国の数がほぼ同じになるように下位群・中位群・上位群に分け、群の平均得点を一元配置分散分析で比べた。"
+        f"第二に、{x_name}と平均得点のピアソンの相関係数と、回帰直線を求めた。\n"
+        "ベイズ統計でも同じ問いを調べた。3群の比較では、群の効果（標準化した値）に多変量コーシー事前分布を置く方法（Rouderら、2012年）を使い、"
+        f"尺度は{RSCALE_MAIN}（統計ソフトJASPの初期設定と同じ）を主とし、{'、'.join(f'{s:g}' for s in RSCALES)}でも計算した。"
+        "相関では、相関係数ρが0という帰無仮説と、0でないという対立仮説を比べた。対立仮説のρの事前分布は-1から1の範囲に引き伸ばしたベータ分布 Beta(1/κ, 1/κ) とし、"
+        f"κ=1（一様分布）を主とし、κ={'、'.join(_kappa(k) for k in KAPPAS)}でも計算した。"
+        "BF10は、対立仮説が帰無仮説の何倍データに支持されるかを表す。"
     )
+
+    paragraphs, bayes = [], []
+    per, unit = {"gdp": ("一人当たりGDPが10倍になるごとに", 1), "history": ("国家の歴史が1000年長いごとに", 1000),
+                 "escs": ("ESCSの平均が1大きいごとに", 1)}[factor]
+    for subject, a in results.items():
+        low, high = _ci(a["r"], a["n"])
+        paragraphs.append(
+            f"【{subject}】下位群の平均は{a['means'][0]:.1f}点、中位群は{a['means'][1]:.1f}点、上位群は{a['means'][2]:.1f}点で、{_order_text(a['means'])}"
+            f"（F={a['f']:.2f}、{_p(a['p_f'])}、η²={_d(a['eta2'])}）。"
+            f"{x_name}と平均得点には{_strength(a['r'])}（r={_d(a['r'])}、95%信頼区間 [{_d(low)}, {_d(high)}]、n={a['n']}、{_p(a['p'])}）。"
+            f"順位相関（スピアマン）は{_d(a['rho'])}だった。回帰直線の傾きは、{per}平均得点が{a['slope'] * unit:+.1f}点だった。"
+        )
+        bayes.append(
+            f"【{subject}】3群の比較はBF10={_bf(a['bf_anova'])}で、{_mean_evidence(a['bf_anova'])}だった。"
+            f"相関はBF10={_bf(a['bf_r'])}で、{_corr_evidence(a['bf_r'])}だった。ρの事後中央値は{_d(a['median'])}、95%信用区間は[{_d(a['low'])}, {_d(a['high'])}]だった。"
+            + _robust_text("3群の比較", a["bf_anova_all"], [f"尺度{s:g}" for s in RSCALES], _mean_evidence)
+            + _robust_text("相関", a["bf_r_all"], [f"κ={_kappa(k)}" for k in KAPPAS], _corr_evidence)
+        )
+
+    results_text = "\n".join(paragraphs)
+    if factor == "history":
+        extra = []
+        for subject in SUBJECTS:
+            rows = subset(doc, subject)
+            r, p = stats.pearsonr([row["国家の歴史の指数"] for row in rows], [row[f"{subject}得点"] for row in rows])
+            extra.append(f"{subject}でr={_d(float(r))}（{_p(float(p))}）")
+        results_text += "\n年数の代わりに指数を使うと、相関は" + "、".join(extra) + "だった。"
+    residual_lines = [
+        f"回帰直線は、{short}から見込まれる得点の目安になる。{subject}で見込みより高い国・地域は{_listed(a['above'])}、低い国・地域は{_listed(a['below'])}だった。"
+        if subject == SUBJECTS[0] else
+        f"{subject}で見込みより高い国・地域は{_listed(a['above'])}、低い国・地域は{_listed(a['below'])}だった。"
+        for subject, a in results.items()
+    ]
+    japan_lines = [
+        f"{subject}の日本は{a['japan']['score']:.1f}点で{GROUPS[a['japan']['group']]}に入り、見込みとの差は{a['japan']['residual']:+.1f}点だった。"
+        for subject, a in results.items() if a["japan"]
+    ]
+    results_text += "\n\n" + "\n".join(residual_lines) + "\n" + "".join(japan_lines)
+
+    limitations = (
+        "国・地域の平均値どうしの関係であり、生徒一人一人についての関係は分からない。相関や群の差は因果関係を示さない。"
+        + {
+            "gdp": "一人当たりGDPは国の経済活動の大きさで、家庭の所得や教育に使ったお金ではない。2024年の一時点の値で、値が特に大きい小さな国・地域も含む。",
+            "escs": "ESCSは生徒の回答から作った指標で、親の所得は含まれない。同じ調査の生徒の回答と得点の集計であり、国による回答の仕方の違いがありうる。",
+            "history": "国家の歴史の長さは2000年までの値で、現在の国の領域に当てはめた近似である。年数の数え方を変えると群の分け方も変わる。一部の国・地域は表にない。",
+        }[factor]
+        + "3つの教科と2種類の分析を行ったことの影響は補正していない。国・地域は無作為に選んだ標本ではないので、p値やベイズファクターは目安である。"
+        "調査の標本抽出基準について注意がついた国・地域も含んでいる。\n\n"
+        "今後の課題は次のとおりである。第一に、経済力・家庭の背景・国の歴史を同じ分析に入れ、互いの影響を取り除いた関係を調べる。"
+        "第二に、PISAの過去の回も使い、同じ国の中の変化を追う。"
+        "第三に、生徒ごとのデータを使い、国の中の格差と国の間の違いを分けて調べる。"
+        "第四に、教育支出や授業時間、学校制度などの指標を加える。"
+        "第五に、値が大きく外れた国・地域を除いた場合にも結果が保たれるかを確かめる。"
+    )
+
+    source = load_sources(doc["id"])
     sections = {
-        "methodology": (
-            f"{doc['source_name']} の公表値を使った。対象は{n}の国・地域である。男女得点差は、男子の平均得点から女子の平均得点を引いた値とした。"
-            "差が標準誤差の1.96倍を超えるかどうかを国・地域ごとに調べた。平均得点と男女得点差の関係は、ピアソンの積率相関係数で調べた。"
-            "あわせてベイズ統計でも調べた。帰無仮説は相関係数ρが0、対立仮説はρが0でないとした。"
-            "対立仮説のρの事前分布には、-1から1の範囲に引き伸ばしたベータ分布 Beta(1/κ, 1/κ) を使った。"
-            "主な分析はκ=1（-1から1の一様分布。統計ソフトJASPの初期設定と同じ）とし、κ=1/3、1/2、1.5、2でも計算して頑健性を確かめた。"
-            "κが小さいほど、ρが0の近くにあると見込む事前分布になる。尤度には、標本相関係数の正確な分布を使った。"
-            "BF10は、対立仮説が帰無仮説の何倍データに支持されるかを表す。"
+        "methodology": methodology,
+        "results": results_text,
+        "group_table": _group_table(doc, results),
+        "bayes": "\n".join(bayes),
+        "table": _compare_table(results),
+        "limitations": limitations,
+        "sources": "\n".join(
+            [f"説明のページ: {url}" for url in source["pages"]]
+            + [f"データ（{f['tables']}）: {f['url']}" for f in source["files"]]
+            + [f"取得した原本を確認した日: {doc['verification']['checked_on']}。分析に使った数値は、この原本からプログラムで取り出したもので、手で入力した値はない。"]
         ),
-        "bayes": (
-            _bayes_text("男女得点差（男子－女子）と平均得点", r, n) + "\n\n" + _bayes_text("差の大きさ（絶対値）と平均得点", r_abs, n)
+        "prior": prior.prior_text(factor),
+        "comparison": prior.comparison_text(factor, results),
+        "novelty": prior.novelty_text(factor, total),
+        "references": prior.reference_list(factor),
+        "figure_note": (
+            f"図　{x_name}と平均得点の散布図（A 数学、B 読解力、C 科学）。点は国・地域（国の数は図の中の n、公表値）。"
+            "色は3群を、ひし形は日本を表す。線は回帰直線、帯は回帰直線の95%信用区間で、切片・傾き・誤差に情報のない事前分布を置いた計算である"
+            "（相関係数の事前分布とは別）。"
         ),
-        "results": (
-            f"男子の得点が高い国・地域は{boys}、女子の得点が高い国・地域は{girls}だった。"
-            f"そのうち差が標準誤差の1.96倍を超えたのは、男子が高い側で{boys_clear}、女子が高い側で{girls_clear}だった。"
-            f"{largest}"
-            f"日本の差は{japan['男女得点差']:.1f}点で、男子－女子の値が大きい順に数えると、{n}の国・地域の中で{japan_rank}番目だった。\n\n"
-            f"平均得点と男女得点差（男子－女子）の間には、{_strength(r)}（r={_d(r)}、95%信頼区間 [{_d(low)}, {_d(high)}]、n={n}、{_p(p)}）。{link}"
-            f"どちらが高いかを区別しない差の大きさ（絶対値）と平均得点の間には、{_strength(r_abs)}（r={_d(r_abs)}、{_p(p_abs)}）。"
-            f"外れた値の影響を受けにくい順位相関（スピアマン）は、男子－女子の値で{_d(rho)}、差の大きさで{_d(rho_abs)}だった。"
-        ),
-        "limitations": (
-            "国・地域の平均値どうしの関係であり、生徒一人一人についての関係は分からない。相関は因果関係を示さない。"
-            "国・地域ごとに差を判定しており、判定を重ねることの影響は補正していない。調査の標本抽出基準について注意がついた国・地域も含んでいる。"
-            "国・地域は無作為に選んだ標本ではないので、p値やベイズファクターは目安である。"
-            + ("ベイズ分析は、相関係数の結果を見たあとで追加した。" if subject == "数学" else "")
-            + "\n\n今後の課題は次のとおりである。第一に、PISAの生徒ごとのデータを使い、国の中で成績の層ごとに男女差を調べて、先行研究と同じ単位で比べる。"
-            "第二に、点の差を標準偏差で割った効果量にして、先行研究のdと比べられるようにする。第三に、2015年以降の複数の回を使い、男女差の変化を調べる。"
-            "第四に、男女平等や経済状況の指標を加え、国どうしの違いと関わる条件を調べる。第五に、外れた値の国・地域を除いた場合にも結果が保たれるかを確かめる。"
+        "abstract": (
+            f"PISA 2025の{total}の国・地域を{name}で3群に分けて平均得点を比べ、相関と回帰も調べた。"
+            + "".join(
+                f"{subject}では{_order_text(a['means'])}（相関r={_d(a['r'])}、3群の比較のBF10={_bf(a['bf_anova'])}、相関のBF10={_bf(a['bf_r'])}）。"
+                for subject, a in results.items())
+            + "国・地域の集計値の分析であり、因果関係は分からない。"
         ),
     }
-    source = load_sources(doc["id"])
-    sections["sources"] = "\n".join(
-        [f"報告書: {source['report_url']}"]
-        + [f"データ（{f['tables']}）: {f['url']}" for f in source["files"]]
-        + [f"取得した原本を確認した日: {doc['verification']['checked_on']}。分析に使った数値は、この原本からプログラムで取り出したもので、手で入力した値はない。"]
-    )
-    cross = prior.facts(load_catalog)
-    sections["prior"] = prior.prior_text(subject)
-    sections["comparison"] = prior.comparison_text(subject, {"boys": boys, "girls": girls, "r": r, "r_abs": r_abs}, gap, cross)
-    sections["references"] = prior.reference_list(subject)
-    sections["novelty"] = prior.novelty_text(subject, n, r_abs, analyze(r_abs, n)["bf10"])
-    sections["table"] = _table(n, [("男女差（男子－女子）", r, p), ("差の大きさ（絶対値）", r_abs, p_abs)])
-    sections["figure_note"] = (
-        f"図　{subject}の平均得点と男女得点差の散布図。点は国・地域（n={n}、{doc['source_name']} の公表値）。"
-        "Aは男子－女子の値、Bは差の大きさ（絶対値）。帯は回帰直線の95%信用区間で、切片・傾き・誤差に情報のない事前分布を置いた計算である"
-        "（本文の相関係数の事前分布とは別）。"
-    )
-    sections["abstract"] = (
-        f"{doc['source_name']} の{n}の国・地域の公表値を使い、{subject}の男女得点差と平均得点の関係を調べた。"
-        f"男子の得点が高い国・地域は{boys}、女子が高い国・地域は{girls}だった。"
-        f"平均得点と男女得点差（男子－女子）の間には、{_strength(r)}（r={_d(r)}、{_p(p)}）。"
-        f"差の大きさ（絶対値）と平均得点の間には、{_strength(r_abs)}（r={_d(r_abs)}、{_p(p_abs)}）。"
-        f"ベイズファクターBF10（κ=1）は、男女得点差（男子－女子）で{_bf(analyze(r, n)['bf10'])}、差の大きさで{_bf(analyze(r_abs, n)['bf10'])}だった。"
-        "国・地域の集計値の分析であり、因果関係は分からない。"
-    )
-    key = {"n": n, "boys": boys, "girls": girls, "boys_clear": boys_clear, "girls_clear": girls_clear,
-           "r": float(r), "r_abs": float(r_abs), "rho": float(rho), "rho_abs": float(rho_abs), "japan": float(japan["男女得点差"]), "japan_rank": japan_rank}
-    for name, value in (("signed", r), ("abs", r_abs)):
-        key[f"bayes_{name}"] = [(a["bf10"], a["bf_neg"]) for _, a in robustness(value, n)]
-    key["cross"] = cross
-    return {"sections": sections, "key": key, "names": list(df["国・地域"])}
+    key = {subject: {k: a[k] for k in ("n", "n_groups", "means", "f", "eta2", "r", "slope", "bf_anova_all", "bf_r_all")}
+           for subject, a in results.items()}
+    return {"sections": sections, "key": key, "names": [r["国・地域"] for r in doc["data"]]}
 
 
-COMPOSERS = {name: compose_gap for name in ("oecd_pisa2025_gender_gap", "oecd_pisa2025_gender_gap_reading",
-                                          "oecd_pisa2025_gender_gap_science")}
-COMPUTED = ("abstract", "prior", "novelty", "table", "figure_note", "methodology", "results", "bayes", "comparison", "limitations", "sources", "references")
+COMPOSERS = {name: compose_factor for name in ("pisa2025_by_gdp", "pisa2025_by_escs", "pisa2025_by_statehistory")}
+COMPUTED = ("abstract", "prior", "novelty", "methodology", "results", "group_table", "figure_note", "bayes", "table",
+            "comparison", "limitations", "sources", "references")
 WRITTEN = ("background", "discussion")

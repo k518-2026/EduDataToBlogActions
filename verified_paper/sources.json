@@ -1,47 +1,31 @@
 {
-  "oecd_pisa2025_gender_gap": {
-    "report_url": "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html",
-    "files": [
-      {
-        "path": "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx",
-        "url": "https://stat.link/files/73451bc5-en/mrq53f.xlsx",
-        "tables": "Table I.B1.2a.38"
-      },
-      {
-        "path": "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx",
-        "url": "https://stat.link/files/73451bc5-en/68stqn.xlsx",
-        "tables": "Table I.B1.2c.29、30、31"
-      }
-    ]
-  },
-  "oecd_pisa2025_gender_gap_reading": {
-    "report_url": "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html",
-    "files": [
-      {
-        "path": "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx",
-        "url": "https://stat.link/files/73451bc5-en/mrq53f.xlsx",
-        "tables": "Table I.B1.2a.37"
-      },
-      {
-        "path": "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx",
-        "url": "https://stat.link/files/73451bc5-en/68stqn.xlsx",
-        "tables": "Table I.B1.2c.26、27、28"
-      }
-    ]
-  },
-  "oecd_pisa2025_gender_gap_science": {
-    "report_url": "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html",
-    "files": [
-      {
-        "path": "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx",
-        "url": "https://stat.link/files/73451bc5-en/mrq53f.xlsx",
-        "tables": "Table I.B1.2a.36"
-      },
-      {
-        "path": "data/source/pisa2025_vol1_table_B1.4_68stqn.xlsx",
-        "url": "https://stat.link/files/73451bc5-en/68stqn.xlsx",
-        "tables": "Table I.B1.2c.23、24、25"
-      }
-    ]
-  }
+ "pisa2025_by_gdp": {
+  "pages": [
+   "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html",
+   "https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.KD"
+  ],
+  "files": [
+   {"path": "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx", "url": "https://stat.link/files/73451bc5-en/mrq53f.xlsx", "tables": "平均得点 Table I.B1.2a.36、37、38"},
+   {"path": "data/source/worldbank/gdp_pcap_ppp_2024.json", "url": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.PCAP.PP.KD?date=2024&format=json&per_page=400", "tables": "一人当たりGDP（購買力平価）2024年"}
+  ]
+ },
+ "pisa2025_by_escs": {
+  "pages": [
+   "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html"
+  ],
+  "files": [
+   {"path": "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx", "url": "https://stat.link/files/73451bc5-en/mrq53f.xlsx", "tables": "平均得点 Table I.B1.2a.36、37、38"},
+   {"path": "data/source/pisa2025_escs/pisa2025_vol1_table_B1.2b_k68msa.xlsx", "url": "https://stat.link/files/73451bc5-en/k68msa.xlsx", "tables": "ESCSの平均 Table I.B1.2b.1"}
+  ]
+ },
+ "pisa2025_by_statehistory": {
+  "pages": [
+   "https://www.oecd.org/en/publications/pisa-2025-results-volume-i_73451bc5-en.html",
+   "https://sites.google.com/site/econolaols/extended-state-history-index"
+  ],
+  "files": [
+   {"path": "data/source/pisa2025_vol1_table_B1.2a_mrq53f.xlsx", "url": "https://stat.link/files/73451bc5-en/mrq53f.xlsx", "tables": "平均得点 Table I.B1.2a.36、37、38"},
+   {"path": "data/source/statehist/BOP Extended State History Data.xlsx", "url": "https://drive.google.com/uc?export=download&id=1OExJ70t0YBzlV1vhUE11bbQTW8tJH7cW", "tables": "Extended State History Index（statehist summary）"}
+  ]
+ }
 }
