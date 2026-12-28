@@ -11,7 +11,6 @@ import base64
 import html
 import json
 import os
-import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -54,17 +53,12 @@ def candidates(paths: list, ledger: list) -> tuple:
 
 
 def subject_header(title: str) -> str:
-    """件名を、日本語の文字どうしの間だけで区切って符号化する。
+    """件名は、途中で区切らず1つの符号化語にする。
 
-    WordPress は、区切りの隣が英数字だと空白を入れる（「PISA 2 025」「（ PISA」になった実例がある）。
+    区切ると、WordPress が区切りの所に空白を入れることがある（「PISA 2 025」「低いのか （PISA」になった実例がある）。
+    1語は75字までという規格より長くなるが、区切る空白がないので、そのまま1行で送られる（行の上限998字には届かない）。
     """
-    chunks = [""]
-    # 区切ってよいのは、日本語の文字と日本語の文字の間だけ
-    for atom in re.split(r"(?<=[^\x00-\x7f])(?=[^\x00-\x7f])", title):
-        if chunks[-1] and len((chunks[-1] + atom).encode("utf-8")) > 45:
-            chunks.append("")
-        chunks[-1] += atom
-    return " ".join(f"=?utf-8?b?{base64.b64encode(c.encode('utf-8')).decode('ascii')}?=" for c in chunks)
+    return f"=?utf-8?b?{base64.b64encode(title.encode('utf-8')).decode('ascii')}?="
 
 
 def table_html(text: str) -> str:

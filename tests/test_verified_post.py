@@ -45,8 +45,7 @@ def test_subject_is_not_split_inside_ascii_words():
     buffer = io.BytesIO()
     BytesGenerator(buffer).flatten(build_message(post.subject_header(title), "x"), linesep="\r\n")
     sent = buffer.getvalue()
-    assert max(len(line) for line in sent.split(b"\r\n")) <= 90
+    assert max(len(line) for line in sent.split(b"\r\n")) <= 998
     assert str(make_header(decode_header(message_from_bytes(sent)["Subject"]))) == title
-    words = [decode_header(w)[0][0].decode("utf-8") for w in post.subject_header(title).split(" ")]
-    assert any("PISA 2025" in w for w in words)
-    assert all(ord(a[-1]) > 127 and ord(b[0]) > 127 for a, b in zip(words, words[1:]))
+    assert " " not in post.subject_header(title)  # 区切ると WordPress が空白を入れる
+    assert post.subject_header(title).encode("ascii") in sent
