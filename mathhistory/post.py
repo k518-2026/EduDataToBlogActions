@@ -23,9 +23,10 @@ HERE = Path(__file__).resolve().parent
 ARTICLES = HERE / "articles"
 IMAGES = HERE / "images"
 FIGURES = HERE / "figures"
-# 画像はメールに添付せず、この公開リポジトリの URL で読み込む。
+# 画像はメールに添付せず、この公開リポジトリを配信する jsDelivr の URL で読み込む。
+# （GitHub の raw の URL は、WordPress の画像中継が取得に失敗することがある。）
 # 添付すると WordPress.com が 840x840 に切り抜いて、図が欠けるため。
-RAW = "https://raw.githubusercontent.com/k518-2026/EduDataToBlogActions/main/mathhistory/"
+RAW = "https://cdn.jsdelivr.net/gh/k518-2026/EduDataToBlogActions@main/mathhistory/"
 FIGURE = re.compile(r"^\[図: ([a-z0-9-]+) \| (.+)\]$")
 SECTIONS = ("## 概要", "## 数学の内容", "## 歴史に与えた影響", "## 次にどんな数学の基礎になったか")
 LEDGER = HERE / "posted.json"
