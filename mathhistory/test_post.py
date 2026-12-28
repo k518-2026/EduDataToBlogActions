@@ -1,4 +1,5 @@
 """python mathhistory/test_post.py で実行する。送信はしない。"""
+import json
 import random
 import unittest
 
@@ -34,6 +35,16 @@ class PostTest(unittest.TestCase):
         mail = post.build_mail(self.articles[0], "draft")
         self.assertTrue(mail.startswith("[status draft]\n[category 数学史]"))
         self.assertNotIn("http", mail)
+
+    def test_every_article_has_a_prompt(self):
+        prompts = json.loads((post.HERE / "prompts.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(prompts), {a["id"] for a in self.articles})
+
+    def test_image_is_attached(self):
+        picture = post.HERE / "test_post.py"  # 中身は問わない
+        message = post.build_message("t", "<p>x</p>", picture)
+        self.assertEqual(message.get_payload()[1]["Content-ID"], "<illust>")
+        self.assertEqual(post.build_message("t", "<p>x</p>", None).get_content_type(), "text/html")
 
 
 if __name__ == "__main__":

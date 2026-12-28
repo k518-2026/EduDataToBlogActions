@@ -15,12 +15,16 @@ import random
 import smtplib
 import sys
 from datetime import datetime, timedelta, timezone
+from email.mime.image import MIMEImage
+from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ARTICLES = HERE / "articles"
+IMAGES = HERE / "images"
 LEDGER = HERE / "posted.json"
+CAPTION = "イメージ画像（AIで作成。実際の史料や人物ではありません）"
 JST = timezone(timedelta(hours=9))
 ERAS = ("古代", "中世", "近世", "近代・現代")
 REGIONS = ("世界", "日本")
@@ -84,9 +88,17 @@ def pick(candidates: list[dict], rng: random.Random) -> dict:
     return rng.choice([a for a in candidates if a["era"] == era])
 
 
+def image_path(article: dict) -> Path | None:
+    path = IMAGES / f"{article['id']}.jpg"
+    return path if path.exists() else None
+
+
 def build_mail(article: dict, status: str) -> str:
     paragraphs = [f"時代：{article['era']}　地域：{article['region']}", *article["body"].split("\n\n")]
     body = "\n".join(f"<p>{html.escape(p, quote=False)}</p>" for p in paragraphs)
+    if image_path(article):
+        alt = html.escape(f"{article['topic']}のイメージ画像")
+        body = f'<p><img src="cid:illust" alt="{alt}" style="max-width:100%;height:auto"></p>\n<p>{CAPTION}</p>\n{body}'
     shortcodes = (
         f"[status {status}]\n[category 数学史]\n"
         f"[tags {article['region']}の数学史, {article['era']}, {article['topic']}]\n"
@@ -94,14 +106,28 @@ def build_mail(article: dict, status: str) -> str:
     return f"{shortcodes}\n{body}\n[end]\n"
 
 
-def send(subject: str, body: str) -> None:
+def build_message(subject: str, body: str, image: Path | None):
+    text = MIMEText(body, "html", "utf-8")
+    if image is None:
+        message = text
+    else:
+        message = MIMEMultipart("related")
+        message.attach(text)
+        picture = MIMEImage(image.read_bytes(), _subtype="jpeg")
+        picture.add_header("Content-ID", "<illust>")
+        picture.add_header("Content-Disposition", "inline", filename=image.name)
+        message.attach(picture)
+    message["Subject"] = subject
+    return message
+
+
+def send(subject: str, body: str, image: Path | None) -> None:
     user = os.environ["SMTP_USER"].strip()
     password = os.environ["SMTP_PASS"].replace(" ", "").strip()
     target = os.environ["WP_POST_EMAIL"].strip()
     if not (user and password and target):
         raise SystemExit("SMTP_USER / SMTP_PASS / WP_POST_EMAIL のどれかが空です")
-    message = MIMEText(body, "html", "utf-8")
-    message["Subject"] = subject
+    message = build_message(subject, body, image)
     message["From"] = user
     message["To"] = target
     host = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
@@ -146,7 +172,7 @@ def main() -> int:
         print(mail)
         return 0
 
-    send(article["title"], mail)
+    send(article["title"], mail, image_path(article))
     ledger.append({"date": today, "status": status, **{k: article[k] for k in KEYS}})
     LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("送信して台帳に記録しました")

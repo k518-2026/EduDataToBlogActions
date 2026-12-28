@@ -11,6 +11,12 @@ kouynu のサイトへ、世界と日本の数学史を1日1本投稿する。�
 - 投稿状態はリポジトリの変数 `MATH_POST_STATUS`（未設定は `draft`）。公開にするには `publish`。
 - 残りが7本以下で警告、0本で実行が失敗する。
 
+## イメージ画像
+
+- `prompts.json` の指示文から、手元の PC で `python mathhistory/make_images.py` を実行して作る（LAN 内の Draw Things、FLUX.2 klein 4B 蒸留版）。GitHub からは作れないので、`images/` をコミットする。
+- 画像がある記事は、添付して送り「AIで作成」と添える。無い記事は文章だけで送る。
+- 作った画像は1枚ずつ見てから push する（文字の混入、内容との食い違い）。
+
 ## 記事を足すとき
 
 `articles/` に同じ形式のファイルを足し、`python mathhistory/test_post.py` を通してから push する。
