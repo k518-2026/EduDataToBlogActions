@@ -16,8 +16,6 @@ import re
 import smtplib
 import sys
 from datetime import datetime, timedelta, timezone
-from email.mime.image import MIMEImage
-from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
 
@@ -25,6 +23,9 @@ HERE = Path(__file__).resolve().parent
 ARTICLES = HERE / "articles"
 IMAGES = HERE / "images"
 FIGURES = HERE / "figures"
+# 画像はメールに添付せず、この公開リポジトリの URL で読み込む。
+# 添付すると WordPress.com が 840x840 に切り抜いて、図が欠けるため。
+RAW = "https://raw.githubusercontent.com/k518-2026/EduDataToBlogActions/main/mathhistory/"
 FIGURE = re.compile(r"^\[図: ([a-z0-9-]+) \| (.+)\]$")
 SECTIONS = ("## 概要", "## 数学の内容", "## 歴史に与えた影響", "## 次にどんな数学の基礎になったか")
 LEDGER = HERE / "posted.json"
@@ -121,31 +122,30 @@ def blocks(body: str) -> list[str]:
     return [b.strip() for b in re.split(r"\n\s*\n", body) if b.strip()]
 
 
-def attachments(article: dict) -> list[tuple[str, Path]]:
-    """本文から cid で参照する画像の一覧。"""
-    found = []
-    if image_path(article):
-        found.append(("illust", image_path(article)))
+def used_images(article: dict) -> list[Path]:
+    """本文に載せる画像の一覧。"""
+    found = [image_path(article)] if image_path(article) else []
     for block in blocks(article["body"]):
         m = FIGURE.match(block)
         if m:
-            found.append((m[1], FIGURES / f"{m[1]}.png"))
+            found.append(FIGURES / f"{m[1]}.png")
     return found
 
 
-def img(cid: str, alt: str) -> str:
-    return f'<p><img src="cid:{cid}" alt="{html.escape(alt)}" style="max-width:100%;height:auto"></p>'
+def img(path: Path, alt: str) -> str:
+    src = RAW + path.relative_to(HERE).as_posix()
+    return f'<p><img src="{src}" alt="{html.escape(alt)}" style="max-width:100%;height:auto"></p>'
 
 
 def build_mail(article: dict, status: str) -> str:
     parts = []
     if image_path(article):
-        parts += [img("illust", f"{article['topic']}のイメージ画像"), f"<p>{CAPTION}</p>"]
+        parts += [img(image_path(article), f"{article['topic']}のイメージ画像"), f"<p>{CAPTION}</p>"]
     parts.append(f"<p>時代：{article['era']}　地域：{article['region']}</p>")
     for block in blocks(article["body"]):
         figure = FIGURE.match(block)
         if figure:
-            parts += [img(figure[1], figure[2]), f"<p>図：{html.escape(figure[2], quote=False)}</p>"]
+            parts += [img(FIGURES / f"{figure[1]}.png", figure[2]), f"<p>図：{html.escape(figure[2], quote=False)}</p>"]
         elif block.startswith("### "):
             parts.append(f"<h3>{html.escape(block[4:], quote=False)}</h3>")
         elif block.startswith("## "):
@@ -165,30 +165,19 @@ def build_mail(article: dict, status: str) -> str:
     return f"{shortcodes}\n{body}\n[end]\n"
 
 
-def build_message(subject: str, body: str, images: list[tuple[str, Path]]):
-    text = MIMEText(body, "html", "utf-8")
-    if not images:
-        message = text
-    else:
-        message = MIMEMultipart("related")
-        message.attach(text)
-        for cid, path in images:
-            subtype = "jpeg" if path.suffix == ".jpg" else "png"
-            picture = MIMEImage(path.read_bytes(), _subtype=subtype)
-            picture.add_header("Content-ID", f"<{cid}>")
-            picture.add_header("Content-Disposition", "inline", filename=path.name)
-            message.attach(picture)
+def build_message(subject: str, body: str):
+    message = MIMEText(body, "html", "utf-8")
     message["Subject"] = subject
     return message
 
 
-def send(subject: str, body: str, images: list[tuple[str, Path]]) -> None:
+def send(subject: str, body: str) -> None:
     user = os.environ["SMTP_USER"].strip()
     password = os.environ["SMTP_PASS"].replace(" ", "").strip()
     target = os.environ["WP_POST_EMAIL"].strip()
     if not (user and password and target):
         raise SystemExit("SMTP_USER / SMTP_PASS / WP_POST_EMAIL のどれかが空です")
-    message = build_message(subject, body, images)
+    message = build_message(subject, body)
     message["From"] = user
     message["To"] = target
     host = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
@@ -230,9 +219,8 @@ def main() -> int:
             print(title)
             print(mail)
             return 0
-        images = attachments(article)
-        send(title, mail, images)
-        print(f"下書きで送信しました（台帳には記録しない）: {title}、画像 {len(images)} 枚")
+        send(title, mail)
+        print(f"下書きで送信しました（台帳には記録しない）: {title}、画像 {len(used_images(article))} 枚")
         return 0
 
     today = datetime.now(JST).strftime("%Y-%m-%d")
@@ -251,7 +239,7 @@ def main() -> int:
         print(mail)
         return 0
 
-    send(article["title"], mail, attachments(article))
+    send(article["title"], mail)
     ledger.append({"date": today, "status": status, **{k: article[k] for k in KEYS}})
     LEDGER.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("送信して台帳に記録しました")

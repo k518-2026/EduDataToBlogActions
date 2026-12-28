@@ -41,19 +41,18 @@ class PostTest(unittest.TestCase):
         prompts = json.loads((post.HERE / "prompts.json").read_text(encoding="utf-8"))
         self.assertEqual(set(prompts), {a["id"] for a in self.articles})
 
-    def test_images_are_attached(self):
+    def test_images_are_linked(self):
         for article in self.articles:
-            images = post.attachments(article)
+            images = post.used_images(article)
             mail = post.build_mail(article, "draft")
-            self.assertEqual({c for c, _ in images}, set(re.findall(r'src="cid:([^"]+)"', mail)))
-        article = next(a for a in self.articles if len(post.attachments(a)) > 1)
-        message = post.build_message("t", "<p>x</p>", post.attachments(article))
-        self.assertEqual(len(message.get_payload()), len(post.attachments(article)) + 1)
-        self.assertEqual(post.build_message("t", "<p>x</p>", []).get_content_type(), "text/html")
+            self.assertNotIn("cid:", mail)
+            self.assertEqual(re.findall(r'<img src="([^"]+)"', mail),
+                             [post.RAW + p.relative_to(post.HERE).as_posix() for p in images])
+            self.assertTrue(all(p.is_file() for p in images))
 
     def test_every_figure_is_used(self):
-        used = {c for a in self.articles for c, _ in post.attachments(a)}
-        self.assertEqual({p.stem for p in post.FIGURES.glob("*.png")} - used, set())
+        used = {p for a in self.articles for p in post.used_images(a)}
+        self.assertEqual(set(post.FIGURES.glob("*.png")) - used, set())
 
 
 if __name__ == "__main__":
