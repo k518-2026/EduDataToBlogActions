@@ -12,5 +12,12 @@
     "file": "002_pisa2025_gender_gap_reading.json",
     "dataset_id": "oecd_pisa2025_gender_gap_reading",
     "sha256": "d192b05eaa4452f1f26a96793a9b5d7be202492073222dbcaac12620b5ab4bec"
+  },
+  {
+    "date": "2027-01-01",
+    "status": "draft",
+    "file": "004_pisa2025_gdp.json",
+    "dataset_id": "pisa2025_by_gdp",
+    "sha256": "66cece009a83e2cfd95e073b61cd6b84de37ecb4cfe1fe7bc0c64719b86beb41"
   }
 ]
