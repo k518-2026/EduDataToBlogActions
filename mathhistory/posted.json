@@ -25,5 +25,14 @@
     "region": "世界",
     "topic": "フィボナッチ",
     "title": "ウサギの問題と『算盤の書』"
+  },
+  {
+    "date": "2027-01-01",
+    "status": "publish",
+    "id": "taniyama-yutaka",
+    "era": "近代・現代",
+    "region": "日本",
+    "topic": "谷山豊",
+    "title": "日光の会議で出された問い"
   }
 ]
